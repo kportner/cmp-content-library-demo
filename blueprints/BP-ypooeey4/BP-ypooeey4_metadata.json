@@ -1,0 +1,134 @@
+{
+    "any_group_can_deploy": true,
+    "auto_historical_resources": false,
+    "deployment_items": [
+        {
+            "action_name": "Create AWS EKS Cluster",
+            "continue_on_failure": false,
+            "dependencies": {
+                "hook": "plugins/OHK-4s4xqeh8"
+            },
+            "deploy_seq": 1,
+            "description": null,
+            "enabled": true,
+            "execute_in_parallel": false,
+            "id": "BDI-ioy2l7ds",
+            "name": "Create AWS EKS Cluster",
+            "rate": null,
+            "run_on_scale_up": true,
+            "show_on_order_form": true,
+            "tier_type": "plugin"
+        },
+        {
+            "action_name": "Deploy Grafana Web Service",
+            "continue_on_failure": false,
+            "dependencies": {
+                "hook": "plugins/OHK-x29jnwq6"
+            },
+            "deploy_seq": 2,
+            "description": "",
+            "enabled": true,
+            "execute_in_parallel": false,
+            "id": "BDI-1bjzfemq",
+            "name": "Deploy Grafana Web Service",
+            "rate": null,
+            "run_on_scale_up": true,
+            "show_on_order_form": false,
+            "tier_type": "plugin"
+        }
+    ],
+    "deployment_permissions": [],
+    "description": "Amazon Elastic Kubernetes Service\r\nProvided resource action feature to add Node Group with autoscaling,  Sync Node Group, delete Node Group, Update Kubernetes version, and Deploying containerized Grafana Web Application/Service.\r\n\r\nWhile Deploying the blueprint need to add the parameters carefully, Select the Instance Type  Large, xLarge if nodes need to be created more than 2. \r\n\r\nUseful details, Always select Desired nodes less than max nodes and Min nodes always less than the Desired Nodes.\r\n\r\nAlways add the disk size relevant to the selection of instance Types. Ideally more than 20 GB.\r\n \r\ne.g Desired Nodes: 3, Min Nodes: 2, Max Nodes: 5",
+    "discovery_plugin": {
+        "dependencies": {
+            "hook": "plugins/OHK-nj7kuc0b"
+        },
+        "href": "/api/v3/cmp/actions/OHK-nj7kuc0b/",
+        "title": "Discover AWS EKS Cluster"
+    },
+    "favorited": false,
+    "icon": "grafana_logo_dlKxO2J_1ASAdsj_i9Yus7T_4Jdro8F.png",
+    "id": "BP-ypooeey4",
+    "is_orderable": true,
+    "labels": [
+        {
+            "color": null,
+            "id": "TAG-6spb5ltg",
+            "image": null,
+            "name": "AWS",
+            "parent": {
+                "color": null,
+                "id": "TAG-rgqwsw74",
+                "image": null,
+                "name": "Technology Type",
+                "sequence": 0
+            },
+            "sequence": 0
+        }
+    ],
+    "last_updated": "2026-09-10",
+    "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-2oaespwh"
+            },
+            "enabled": true,
+            "label": "Delete EKS Node Group"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-zqfmt8p5"
+            },
+            "enabled": true,
+            "label": "List EKS Node Group"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-dvfob0tu"
+            },
+            "enabled": true,
+            "label": "Update EKS Cluster Kubernetes Version"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-bp8z8eei"
+            },
+            "enabled": true,
+            "label": "Add EKS Node Group"
+        }
+    ],
+    "metadata_version": "2026.1.0",
+    "name": "AWS EKS with Grafana",
+    "resource_name_template": null,
+    "resource_type": {
+        "icon": "",
+        "id": "RT-t3u2amy4",
+        "internal_only": false,
+        "label": "Cluster",
+        "lifecycle": "ACTIVE",
+        "list_view_columns": [],
+        "name": "cluster",
+        "plural_label": null
+    },
+    "sequence": 0,
+    "show_recipient_field_on_order_form": false,
+    "teardown_items": [
+        {
+            "action_name": "Delete AWS EKS Cluster",
+            "continue_on_failure": false,
+            "dependencies": {
+                "hook": "plugins/OHK-k88n8jcp"
+            },
+            "deploy_seq": -1,
+            "description": "Delete AWS EKS Cluster with Associated Nodegroup and Web Service",
+            "enabled": true,
+            "execute_in_parallel": false,
+            "id": "BDI-awrnf1ry",
+            "name": "Delete AWS EKS Cluster",
+            "rate": null,
+            "run_on_scale_up": true,
+            "show_on_order_form": true,
+            "tier_type": "teardown_plugin"
+        }
+    ]
+}
