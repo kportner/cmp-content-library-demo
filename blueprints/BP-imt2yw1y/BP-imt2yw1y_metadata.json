@@ -70,15 +70,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-0l0i2kx5"
-            },
-            "enabled": true,
-            "label": "Create MariaDb Snapshot"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-ntbrua5l"
@@ -92,6 +85,13 @@
             },
             "enabled": true,
             "label": "List Snapshots"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-0l0i2kx5"
+            },
+            "enabled": true,
+            "label": "Create MariaDb Snapshot"
         }
     ],
     "metadata_version": "2026.1.0",

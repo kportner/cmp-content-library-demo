@@ -70,8 +70,15 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-fa5ikreh"
+            },
+            "enabled": true,
+            "label": "Sync table backup"
+        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-jh9g6b5f"
@@ -85,13 +92,6 @@
             },
             "enabled": true,
             "label": "Delete table backup"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-fa5ikreh"
-            },
-            "enabled": true,
-            "label": "Sync table backup"
         }
     ],
     "metadata_version": "2026.1.0",

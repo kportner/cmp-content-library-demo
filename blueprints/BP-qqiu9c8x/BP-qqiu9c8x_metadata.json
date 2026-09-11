@@ -78,15 +78,8 @@
     "id": "BP-qqiu9c8x",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-2zlpc01a"
-            },
-            "enabled": true,
-            "label": "Environment Variables"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-q54qchl6"
@@ -96,10 +89,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-74y9ov63"
+                "resource_action": "resource_actions/RSA-2zlpc01a"
             },
             "enabled": true,
-            "label": "Update Container Route"
+            "label": "Environment Variables"
         },
         {
             "dependencies": {
@@ -107,6 +100,13 @@
             },
             "enabled": true,
             "label": "Resource Limits"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-74y9ov63"
+            },
+            "enabled": true,
+            "label": "Update Container Route"
         }
     ],
     "metadata_version": "2026.1.0",

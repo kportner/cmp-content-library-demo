@@ -1,19 +1,19 @@
 {
-    "any_group_can_deploy": false,
+    "any_group_can_deploy": true,
     "auto_historical_resources": false,
     "deployment_items": [
         {
-            "action_name": "Create Google Cloud Storage bucket (1)",
+            "action_name": "Create GCP Bucket",
             "continue_on_failure": false,
             "dependencies": {
-                "hook": "plugins/OHK-iazbqw1n"
+                "hook": "plugins/OHK-2mhswc9s"
             },
-            "deploy_seq": 1,
+            "deploy_seq": 0,
             "description": null,
             "enabled": true,
             "execute_in_parallel": false,
-            "id": "BDI-zjrvqo6t",
-            "name": "Create Google Cloud Storage bucket",
+            "id": "BDI-3i3vei7b",
+            "name": "Create GCP Bucket",
             "rate": null,
             "run_on_scale_up": true,
             "show_on_order_form": true,
@@ -22,8 +22,15 @@
     ],
     "deployment_permissions": [],
     "description": "Blueprint for creating and managing Google Cloud buckets.  To use this Blueprint in CloudBolt version 8.3 or earlier you must first install the google cloud API python bindings by running 'pip install google-cloud-storage'",
+    "discovery_plugin": {
+        "dependencies": {
+            "hook": "plugins/OHK-35rx0cni"
+        },
+        "href": "/api/v3/cmp/actions/OHK-35rx0cni/",
+        "title": "GCP Storage Sync"
+    },
     "favorited": false,
-    "icon": "google-cloud-storage_P0l6ysx_A5efWxT_H1VZRXq_MFuggcx.png",
+    "icon": "google-cloud-storage_g0zFqxw_RX8mqxo.png",
     "id": "BP-vcr3m6q4",
     "is_orderable": true,
     "labels": [
@@ -42,11 +49,54 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
-    "management_actions": [],
+    "last_updated": "2026-09-11",
+    "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-bc3iurek"
+            },
+            "enabled": false,
+            "label": "Copy Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-iwgkdyx9"
+            },
+            "enabled": false,
+            "label": "Move Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-hb317cg4"
+            },
+            "enabled": false,
+            "label": "Rename Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-jv03cb94"
+            },
+            "enabled": false,
+            "label": "Upload Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-oqc5qfv2"
+            },
+            "enabled": false,
+            "label": "Download Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-a9fjn0qy"
+            },
+            "enabled": false,
+            "label": "Delete Blob"
+        }
+    ],
     "metadata_version": "2026.1.0",
-    "name": "Google Storage",
-    "resource_name_template": "",
+    "name": "GCP Storage",
+    "resource_name_template": null,
     "resource_type": {
         "icon": "fas fa-box",
         "id": "RT-acp5jvcg",
@@ -61,17 +111,17 @@
     "show_recipient_field_on_order_form": false,
     "teardown_items": [
         {
-            "action_name": "Delete Google Storage bucket (1)",
+            "action_name": "Delete GCP Storage bucket",
             "continue_on_failure": false,
             "dependencies": {
-                "hook": "plugins/OHK-4kd0nm55"
+                "hook": "plugins/OHK-0sdxwc18"
             },
             "deploy_seq": -1,
-            "description": null,
+            "description": "",
             "enabled": true,
             "execute_in_parallel": false,
-            "id": "BDI-tfhj59sq",
-            "name": "Delete Google Storage bucket",
+            "id": "BDI-o9mxsgjn",
+            "name": "Delete GCP Storage Bucket",
             "rate": null,
             "run_on_scale_up": true,
             "show_on_order_form": true,

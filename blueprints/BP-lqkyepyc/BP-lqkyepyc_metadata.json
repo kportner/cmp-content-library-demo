@@ -68,14 +68,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-zqhwb86j"
+                "resource_action": "resource_actions/RSA-a54l85d7"
             },
             "enabled": true,
-            "label": "Create Cluster"
+            "label": "List Cluster"
         },
         {
             "dependencies": {
@@ -86,10 +86,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-a54l85d7"
+                "resource_action": "resource_actions/RSA-zqhwb86j"
             },
             "enabled": true,
-            "label": "List Cluster"
+            "label": "Create Cluster"
         }
     ],
     "metadata_version": "2026.1.0",

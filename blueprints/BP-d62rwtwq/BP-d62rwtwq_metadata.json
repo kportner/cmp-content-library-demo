@@ -56,14 +56,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-aome24t5"
+                "resource_action": "resource_actions/RSA-pf4k82ab"
             },
             "enabled": true,
-            "label": "Sync Container Service"
+            "label": "Run Task"
         },
         {
             "dependencies": {
@@ -74,17 +74,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-pf4k82ab"
+                "resource_action": "resource_actions/RSA-aome24t5"
             },
             "enabled": true,
-            "label": "Run Task"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-ttlu4u7t"
-            },
-            "enabled": true,
-            "label": "Register Task Definition"
+            "label": "Sync Container Service"
         },
         {
             "dependencies": {
@@ -92,6 +85,13 @@
             },
             "enabled": true,
             "label": "Deregister Task Definition"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-ttlu4u7t"
+            },
+            "enabled": true,
+            "label": "Register Task Definition"
         },
         {
             "dependencies": {

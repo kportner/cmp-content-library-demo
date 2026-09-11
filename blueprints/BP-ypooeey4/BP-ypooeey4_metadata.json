@@ -66,14 +66,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-2oaespwh"
+                "resource_action": "resource_actions/RSA-dvfob0tu"
             },
             "enabled": true,
-            "label": "Delete EKS Node Group"
+            "label": "Update EKS Cluster Kubernetes Version"
         },
         {
             "dependencies": {
@@ -84,17 +84,17 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-dvfob0tu"
-            },
-            "enabled": true,
-            "label": "Update EKS Cluster Kubernetes Version"
-        },
-        {
-            "dependencies": {
                 "resource_action": "resource_actions/RSA-bp8z8eei"
             },
             "enabled": true,
             "label": "Add EKS Node Group"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-2oaespwh"
+            },
+            "enabled": true,
+            "label": "Delete EKS Node Group"
         }
     ],
     "metadata_version": "2026.1.0",

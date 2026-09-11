@@ -49,14 +49,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-ra567o3z"
+                "resource_action": "resource_actions/RSA-ck62gush"
             },
             "enabled": true,
-            "label": "Add Cache Node"
+            "label": "Reboot Cache Node"
         },
         {
             "dependencies": {
@@ -67,10 +67,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-ck62gush"
+                "resource_action": "resource_actions/RSA-ra567o3z"
             },
             "enabled": true,
-            "label": "Reboot Cache Node"
+            "label": "Add Cache Node"
         }
     ],
     "metadata_version": "2026.1.0",

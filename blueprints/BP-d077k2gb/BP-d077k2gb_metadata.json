@@ -49,22 +49,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-yu938yi1"
-            },
-            "enabled": true,
-            "label": "Rerun Pipelines"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-umlfvvxd"
-            },
-            "enabled": true,
-            "label": "Run Pipelines"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-knkh0u65"
@@ -74,10 +60,24 @@
         },
         {
             "dependencies": {
+                "resource_action": "resource_actions/RSA-yu938yi1"
+            },
+            "enabled": true,
+            "label": "Rerun Pipelines"
+        },
+        {
+            "dependencies": {
                 "resource_action": "resource_actions/RSA-luai9bee"
             },
             "enabled": true,
             "label": "Cancel Pipelines"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-umlfvvxd"
+            },
+            "enabled": true,
+            "label": "Run Pipelines"
         },
         {
             "dependencies": {

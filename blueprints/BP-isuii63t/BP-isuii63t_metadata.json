@@ -49,14 +49,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-j60l5vvc"
+                "resource_action": "resource_actions/RSA-p1tjz3kn"
             },
             "enabled": true,
-            "label": "Refresh AWS RDS Instance Data"
+            "label": "Stop AWS RDS Instance"
         },
         {
             "dependencies": {
@@ -67,10 +67,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-p1tjz3kn"
+                "resource_action": "resource_actions/RSA-j60l5vvc"
             },
             "enabled": true,
-            "label": "Stop AWS RDS Instance"
+            "label": "Refresh AWS RDS Instance Data"
         }
     ],
     "metadata_version": "2026.1.0",

@@ -41,7 +41,7 @@
     "id": "BP-xfurbb34",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [],
     "metadata_version": "2026.1.0",
     "name": "AWS Route 53 DNS Record",

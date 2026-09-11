@@ -34,8 +34,15 @@
     "id": "BP-60dnmlwe",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-oe2jeh4g"
+            },
+            "enabled": true,
+            "label": "Attach to Instance"
+        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-0rgk2r1d"
@@ -56,13 +63,6 @@
             },
             "enabled": true,
             "label": "Detach Volume From Instance"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-oe2jeh4g"
-            },
-            "enabled": true,
-            "label": "Attach to Instance"
         }
     ],
     "metadata_version": "2026.1.0",

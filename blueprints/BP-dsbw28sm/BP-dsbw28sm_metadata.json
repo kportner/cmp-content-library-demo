@@ -70,21 +70,21 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-b37w8pwy"
-            },
-            "enabled": true,
-            "label": "Refresh MySQL Database Connection Info"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-qguvr7k7"
             },
             "enabled": true,
             "label": "Start MySQL Database Instance"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-b37w8pwy"
+            },
+            "enabled": true,
+            "label": "Refresh MySQL Database Connection Info"
         },
         {
             "dependencies": {

@@ -70,7 +70,7 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-10",
+    "last_updated": "2026-09-11",
     "management_actions": [
         {
             "dependencies": {
@@ -81,17 +81,17 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-5bipytgv"
-            },
-            "enabled": true,
-            "label": "Start PostgreSQL Database"
-        },
-        {
-            "dependencies": {
                 "resource_action": "resource_actions/RSA-bg85vlxj"
             },
             "enabled": true,
             "label": "Stop PostgreSQL Database"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-5bipytgv"
+            },
+            "enabled": true,
+            "label": "Start PostgreSQL Database"
         }
     ],
     "metadata_version": "2026.1.0",
