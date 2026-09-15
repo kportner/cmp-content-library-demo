@@ -7,6 +7,7 @@
     "description": "Overrides CloudBolt's standard Order Approval workflow. </br>\r\n\r\nThis Orchestration Action requires that users from two separate Groups approve an Order in a <i>specified</i> order before it becomes Active.",
     "enabled": false,
     "hook_point": "Order Submitted for Approval",
+    "icon": "cloudbolt_mIQEEDM.jpg",
     "id": "HPA-vu2fgvav",
     "last_updated": null,
     "name": "Hierarchical, Multiple Group Approval (Order Submission)",

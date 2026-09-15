@@ -39,6 +39,7 @@
     "enabled": false,
     "extra_classes": "fas fa-camera",
     "hide_from_mcp": false,
+    "icon": "tintri.jpg",
     "id": "SVA-5d3s7mcl",
     "is_synchronous": false,
     "label": "Take a Tintri Snapshot",

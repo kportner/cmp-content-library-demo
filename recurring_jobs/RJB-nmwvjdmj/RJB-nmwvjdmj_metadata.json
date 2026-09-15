@@ -7,6 +7,7 @@
     },
     "description": "\n            Refresh rates by downloading the rate files for GCE and AWS.\n        ",
     "enabled": true,
+    "icon": "refresh.png",
     "id": "RJB-nmwvjdmj",
     "last_run": null,
     "last_updated": null,

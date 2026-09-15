@@ -34,21 +34,21 @@
     "id": "BP-60dnmlwe",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-oe2jeh4g"
-            },
-            "enabled": true,
-            "label": "Attach to Instance"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-0rgk2r1d"
             },
             "enabled": true,
             "label": "Take Snapshot"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-oe2jeh4g"
+            },
+            "enabled": true,
+            "label": "Attach to Instance"
         },
         {
             "dependencies": {

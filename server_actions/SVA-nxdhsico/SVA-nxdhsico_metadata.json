@@ -52,6 +52,7 @@
     "enabled": true,
     "extra_classes": "far fa-clone",
     "hide_from_mcp": false,
+    "icon": "vm.png",
     "id": "SVA-nxdhsico",
     "is_synchronous": false,
     "label": "Clone VM",

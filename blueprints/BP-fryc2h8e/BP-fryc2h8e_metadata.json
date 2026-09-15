@@ -49,21 +49,21 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-aj3xp8fx"
-            },
-            "enabled": true,
-            "label": "Stop AWS RDS Aurora Database Cluster"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-z35ed87f"
             },
             "enabled": true,
             "label": "Start AWS RDS Aurora Database Cluster"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-aj3xp8fx"
+            },
+            "enabled": true,
+            "label": "Stop AWS RDS Aurora Database Cluster"
         }
     ],
     "metadata_version": "2026.1.0",

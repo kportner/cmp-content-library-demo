@@ -52,6 +52,7 @@
     "enabled": true,
     "extra_classes": "",
     "hide_from_mcp": false,
+    "icon": "cloudbolt_6zOr5qj.jpg",
     "id": "SVA-ptfoguji",
     "is_synchronous": false,
     "label": "Regenerate Action Input Options Field",

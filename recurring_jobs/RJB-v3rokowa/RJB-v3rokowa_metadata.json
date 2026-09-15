@@ -7,6 +7,7 @@
     },
     "description": "Meow! If any blueprints don't have an image, set a random cat picture as the image.",
     "enabled": false,
+    "icon": "cat_api.png",
     "id": "RJB-v3rokowa",
     "last_run": null,
     "last_updated": null,

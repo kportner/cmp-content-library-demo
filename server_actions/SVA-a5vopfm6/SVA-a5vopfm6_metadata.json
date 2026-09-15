@@ -12,6 +12,7 @@
     "enabled": false,
     "extra_classes": "",
     "hide_from_mcp": false,
+    "icon": "power_on_kZO1lbj.png",
     "id": "SVA-a5vopfm6",
     "is_synchronous": false,
     "label": "Power ON server (async)",

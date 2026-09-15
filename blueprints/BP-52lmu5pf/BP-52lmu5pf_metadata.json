@@ -107,7 +107,7 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
         {
             "dependencies": {
@@ -115,13 +115,6 @@
             },
             "enabled": true,
             "label": "Delete Node Group"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-fohbs3u6"
-            },
-            "enabled": true,
-            "label": "Add Node Group"
         },
         {
             "dependencies": {
@@ -136,6 +129,13 @@
             },
             "enabled": true,
             "label": "Update Kubernetes Version"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-fohbs3u6"
+            },
+            "enabled": true,
+            "label": "Add Node Group"
         }
     ],
     "metadata_version": "2026.1.0",

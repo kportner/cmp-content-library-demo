@@ -49,15 +49,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-ck62gush"
-            },
-            "enabled": true,
-            "label": "Reboot Cache Node"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-k6yfn7ka"
@@ -71,6 +64,13 @@
             },
             "enabled": true,
             "label": "Add Cache Node"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-ck62gush"
+            },
+            "enabled": true,
+            "label": "Reboot Cache Node"
         }
     ],
     "metadata_version": "2026.1.0",

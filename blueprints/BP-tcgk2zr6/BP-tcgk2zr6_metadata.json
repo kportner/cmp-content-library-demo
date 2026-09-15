@@ -34,21 +34,21 @@
     "id": "BP-tcgk2zr6",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-vya8ijgm"
-            },
-            "enabled": true,
-            "label": "Delete Database (1) (4) (3)"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-2r81l6js"
             },
             "enabled": true,
             "label": "Create Database (1) (4) (3)"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-vya8ijgm"
+            },
+            "enabled": true,
+            "label": "Delete Database (1) (4) (3)"
         }
     ],
     "metadata_version": "2026.1.0",

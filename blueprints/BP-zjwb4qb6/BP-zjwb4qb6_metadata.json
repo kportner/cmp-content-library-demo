@@ -70,14 +70,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-nbsf4y8q"
+                "resource_action": "resource_actions/RSA-5bipytgv"
             },
             "enabled": true,
-            "label": "Refresh PostgreSQL Database Connection Info"
+            "label": "Start PostgreSQL Database"
         },
         {
             "dependencies": {
@@ -88,10 +88,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-5bipytgv"
+                "resource_action": "resource_actions/RSA-nbsf4y8q"
             },
             "enabled": true,
-            "label": "Start PostgreSQL Database"
+            "label": "Refresh PostgreSQL Database Connection Info"
         }
     ],
     "metadata_version": "2026.1.0",

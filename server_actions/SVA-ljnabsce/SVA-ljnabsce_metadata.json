@@ -12,6 +12,7 @@
     "enabled": false,
     "extra_classes": "",
     "hide_from_mcp": false,
+    "icon": "Power_Button-512.png",
     "id": "SVA-ljnabsce",
     "is_synchronous": false,
     "label": "Power OFF server (async)",

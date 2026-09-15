@@ -47,6 +47,7 @@
     },
     "description": "Find any job record in the database older than the threshold and delete it, also removing its log file from disk.",
     "enabled": true,
+    "icon": "cloudbolt_exI5cac.jpg",
     "id": "RJB-dmbeaff2",
     "last_run": "2026-08-13 02:15:00.731208",
     "last_updated": null,

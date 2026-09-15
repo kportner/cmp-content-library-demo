@@ -7,6 +7,7 @@
     "description": "Calculates the on-demand rate for the chosen AWS instance type and CB Admin defined rate for Software, Parameter and Application per environment.",
     "enabled": false,
     "hook_point": "Compute Server Rate",
+    "icon": "aws_ObH4Q5H.png",
     "id": "HPA-o662z6vs",
     "last_updated": null,
     "name": "AWS Rate Hook With CB Configured Rate",

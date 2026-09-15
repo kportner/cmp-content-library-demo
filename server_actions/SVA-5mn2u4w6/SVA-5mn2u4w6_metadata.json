@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "far fa-hourglass",
     "hide_from_mcp": false,
+    "icon": "noun_expired_2995208.png",
     "id": "SVA-5mn2u4w6",
     "is_synchronous": false,
     "label": "Extend Expiration Date",

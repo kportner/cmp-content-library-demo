@@ -34,6 +34,7 @@
     "description": "",
     "enabled": true,
     "hook_point": "During Resource Provisioning",
+    "icon": "maas-logo.png",
     "id": "HPA-gwxstreh",
     "last_updated": null,
     "name": "Create MaaS Bridge",

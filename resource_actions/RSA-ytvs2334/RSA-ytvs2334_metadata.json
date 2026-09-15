@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "fas fa-bolt",
     "hide_from_mcp": false,
+    "icon": "Asynchronously Power ON Resource.png",
     "id": "RSA-ytvs2334",
     "is_synchronous": false,
     "label": "Asynchronously Power ON Resource",

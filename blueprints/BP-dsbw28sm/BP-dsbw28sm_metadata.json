@@ -70,15 +70,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-qguvr7k7"
-            },
-            "enabled": true,
-            "label": "Start MySQL Database Instance"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-b37w8pwy"
@@ -92,6 +85,13 @@
             },
             "enabled": true,
             "label": "Stop MySQL Database Instance"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-qguvr7k7"
+            },
+            "enabled": true,
+            "label": "Start MySQL Database Instance"
         }
     ],
     "metadata_version": "2026.1.0",

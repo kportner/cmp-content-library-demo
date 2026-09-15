@@ -243,21 +243,21 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-wesiuceu"
-            },
-            "enabled": true,
-            "label": "Modify Scaling Configuration"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-j9pwhrbr"
             },
             "enabled": true,
             "label": "Modify Threshold Value"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-wesiuceu"
+            },
+            "enabled": true,
+            "label": "Modify Scaling Configuration"
         }
     ],
     "metadata_version": "2026.1.0",

@@ -55,21 +55,21 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-heit538b"
-            },
-            "enabled": true,
-            "label": "Stop MSSql Server"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-7vgi7k3g"
             },
             "enabled": true,
             "label": "Restart MSSql server"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-heit538b"
+            },
+            "enabled": true,
+            "label": "Stop MSSql Server"
         }
     ],
     "metadata_version": "2026.1.0",

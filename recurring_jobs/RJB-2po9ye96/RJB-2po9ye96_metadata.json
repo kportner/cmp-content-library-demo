@@ -34,6 +34,7 @@
     },
     "description": "Delete Old Historical Server Records",
     "enabled": false,
+    "icon": "cloudbolt_2EP3Eyg.jpg",
     "id": "RJB-2po9ye96",
     "last_run": null,
     "last_updated": null,

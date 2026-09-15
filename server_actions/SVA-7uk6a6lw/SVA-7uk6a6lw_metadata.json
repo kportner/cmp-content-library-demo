@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "fas fa-trash-alt",
     "hide_from_mcp": false,
+    "icon": "cloudbolt_BWEZuU1.jpg",
     "id": "SVA-7uk6a6lw",
     "is_synchronous": false,
     "label": "Delete snapshot created by CloudBolt",

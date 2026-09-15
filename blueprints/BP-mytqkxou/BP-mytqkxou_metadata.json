@@ -34,21 +34,21 @@
     "id": "BP-mytqkxou",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-p8sdo03a"
-            },
-            "enabled": true,
-            "label": "List Objects"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-05s8tmu5"
             },
             "enabled": true,
             "label": "Delete Object"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-p8sdo03a"
+            },
+            "enabled": true,
+            "label": "List Objects"
         }
     ],
     "metadata_version": "2026.1.0",

@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "fas fa-level-up-alt",
     "hide_from_mcp": false,
+    "icon": "VMTools_WP_Featured_Image-1.png",
     "id": "SVA-iqb8bato",
     "is_synchronous": false,
     "label": "Upgrade VM Tools and Hardware Version",

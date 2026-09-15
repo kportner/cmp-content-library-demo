@@ -39,6 +39,7 @@
     "enabled": false,
     "extra_classes": "far fa-clone",
     "hide_from_mcp": false,
+    "icon": "tintri_img_as3AUYh.jpeg",
     "id": "SVA-0s7hyc35",
     "is_synchronous": false,
     "label": "Clone VM using Tintri",

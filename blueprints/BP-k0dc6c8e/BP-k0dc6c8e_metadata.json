@@ -59,7 +59,7 @@
     "id": "BP-k0dc6c8e",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [],
     "metadata_version": "2026.1.0",
     "name": "AWS Auto Scaling Groups",

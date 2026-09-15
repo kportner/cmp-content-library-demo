@@ -39,6 +39,7 @@
     "enabled": true,
     "extra_classes": "fab fa-amazon",
     "hide_from_mcp": false,
+    "icon": "ami1.png",
     "id": "SVA-p52rfe44",
     "is_synchronous": false,
     "label": "Create Amazon Machine Image from Instance",

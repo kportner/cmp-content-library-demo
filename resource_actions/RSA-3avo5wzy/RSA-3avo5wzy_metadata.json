@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "fas fa-bolt",
     "hide_from_mcp": false,
+    "icon": "Asynchronously Power OFF Resource .png",
     "id": "RSA-3avo5wzy",
     "is_synchronous": false,
     "label": "Asynchronously Power OFF Resource",

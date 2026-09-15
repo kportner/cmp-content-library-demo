@@ -7,6 +7,7 @@
     },
     "description": "Download the latest monthly invoice for all Azure ARM Resource Handlers.",
     "enabled": true,
+    "icon": "invoice.jpg",
     "id": "RJB-ml0b2hii",
     "last_run": null,
     "last_updated": null,

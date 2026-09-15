@@ -66,15 +66,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-dvfob0tu"
-            },
-            "enabled": true,
-            "label": "Update EKS Cluster Kubernetes Version"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-zqfmt8p5"
@@ -88,6 +81,13 @@
             },
             "enabled": true,
             "label": "Add EKS Node Group"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-dvfob0tu"
+            },
+            "enabled": true,
+            "label": "Update EKS Cluster Kubernetes Version"
         },
         {
             "dependencies": {

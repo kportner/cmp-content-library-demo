@@ -49,21 +49,21 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-6rhfzpoe"
+            },
+            "enabled": true,
+            "label": "Delete Pipelines"
+        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-knkh0u65"
             },
             "enabled": true,
             "label": "List Pipelines"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-yu938yi1"
-            },
-            "enabled": true,
-            "label": "Rerun Pipelines"
         },
         {
             "dependencies": {
@@ -81,10 +81,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-6rhfzpoe"
+                "resource_action": "resource_actions/RSA-yu938yi1"
             },
             "enabled": true,
-            "label": "Delete Pipelines"
+            "label": "Rerun Pipelines"
         }
     ],
     "metadata_version": "2026.1.0",

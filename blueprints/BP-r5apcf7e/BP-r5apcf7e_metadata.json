@@ -56,14 +56,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-dhgwoj3z"
+                "resource_action": "resource_actions/RSA-0g4pfrde"
             },
             "enabled": true,
-            "label": "Update EKS Version"
+            "label": "List AWS EKS Nodegroup"
         },
         {
             "dependencies": {
@@ -74,10 +74,10 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-0g4pfrde"
+                "resource_action": "resource_actions/RSA-dhgwoj3z"
             },
             "enabled": true,
-            "label": "List AWS EKS Nodegroup"
+            "label": "Update EKS Version"
         },
         {
             "dependencies": {

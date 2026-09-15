@@ -7,6 +7,7 @@
     },
     "description": "Download the latest rate card from Azure for all Azure ARM Resource Handlers.",
     "enabled": true,
+    "icon": "azure.jpeg",
     "id": "RJB-q2rh13xi",
     "last_run": null,
     "last_updated": null,

@@ -65,6 +65,7 @@
     "enabled": true,
     "extra_classes": "far fa-clone",
     "hide_from_mcp": false,
+    "icon": "vm_iieXwZh.png",
     "id": "SVA-jlqczp3l",
     "is_synchronous": false,
     "label": "Clone VM to Template",

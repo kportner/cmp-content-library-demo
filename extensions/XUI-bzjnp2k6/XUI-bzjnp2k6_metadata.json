@@ -1,10 +1,10 @@
 {
     "description": null,
     "enabled": true,
-    "icon": "azure-arm-template-logo_6ZU8SRs.jpeg",
+    "icon": "azure-arm-template-logo.jpeg",
     "id": "XUI-bzjnp2k6",
     "label": "Azure ARM Templates",
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
     "name": "Azure ARM Templates",

@@ -56,22 +56,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-pf4k82ab"
-            },
-            "enabled": true,
-            "label": "Run Task"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-e9fk6w3e"
-            },
-            "enabled": true,
-            "label": "Stop Task"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-aome24t5"
@@ -106,6 +92,20 @@
             },
             "enabled": true,
             "label": "Create Container Service"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-e9fk6w3e"
+            },
+            "enabled": true,
+            "label": "Stop Task"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-pf4k82ab"
+            },
+            "enabled": true,
+            "label": "Run Task"
         }
     ],
     "metadata_version": "2026.1.0",

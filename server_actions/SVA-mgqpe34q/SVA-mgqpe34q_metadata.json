@@ -52,6 +52,7 @@
     "enabled": true,
     "extra_classes": "fa  fa-envelope-o",
     "hide_from_mcp": false,
+    "icon": "E-Mail-Icon.png",
     "id": "SVA-mgqpe34q",
     "is_synchronous": false,
     "label": "Email Remote File",

@@ -12,6 +12,7 @@
     "enabled": true,
     "extra_classes": "fas fa-sync",
     "hide_from_mcp": false,
+    "icon": "Reload Apache Config.jpeg",
     "id": "RSA-goaanbkw",
     "is_synchronous": false,
     "label": "Reload Apache Config",

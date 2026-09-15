@@ -49,15 +49,8 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-09-15",
     "management_actions": [
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-bc3iurek"
-            },
-            "enabled": false,
-            "label": "Copy Blob"
-        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-iwgkdyx9"
@@ -67,17 +60,24 @@
         },
         {
             "dependencies": {
-                "resource_action": "resource_actions/RSA-hb317cg4"
-            },
-            "enabled": false,
-            "label": "Rename Blob"
-        },
-        {
-            "dependencies": {
                 "resource_action": "resource_actions/RSA-jv03cb94"
             },
             "enabled": false,
             "label": "Upload Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-bc3iurek"
+            },
+            "enabled": false,
+            "label": "Copy Blob"
+        },
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-hb317cg4"
+            },
+            "enabled": false,
+            "label": "Rename Blob"
         },
         {
             "dependencies": {
