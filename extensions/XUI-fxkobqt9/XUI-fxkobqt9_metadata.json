@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Jupyter Notebook",
+    "name": "jupyter_notebook",
     "package_contents": [
         "urls.py",
         "views.py",

@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Cost and Security Management",
+    "name": "kumo_integration_kit",
     "package_contents": [
         "static/js/_graph.js",
         "static/js/admin.js",

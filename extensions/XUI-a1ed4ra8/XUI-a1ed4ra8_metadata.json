@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Sample Use Of Dialog",
+    "name": "sample_use_of_dialog",
     "package_contents": [
         "__init__.py",
         "forms.py",

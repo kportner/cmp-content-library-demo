@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Bolty Cards",
+    "name": "bolty_cards",
     "package_contents": [
         "__init__.py",
         "forms.py",

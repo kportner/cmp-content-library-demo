@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Datadog",
+    "name": "data_dog",
     "package_contents": [
         "data_dog_helper.py",
         "data_dog_scripts.py",

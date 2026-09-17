@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "Logged-in Users Widget",
+    "name": "io_cloudbolt_users_widget",
     "package_contents": [
         "views.py",
         "__init__.py",

@@ -7,7 +7,7 @@
     "last_updated": "2026-09-15",
     "maximum_version_required": "",
     "minimum_version_required": "2026.2.29",
-    "name": "OpenStack Reports",
+    "name": "openstack_reports",
     "package_contents": [
         "static/js/common.js",
         "static/js/html2canvas.min.js",
