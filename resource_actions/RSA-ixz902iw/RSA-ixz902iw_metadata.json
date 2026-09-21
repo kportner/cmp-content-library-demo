@@ -7,7 +7,7 @@
     "dependencies": {
         "hook": "plugins/OHK-hpo2y0mm"
     },
-    "dialog_message": "Restart Apache [CMP-3938 update-all retry-threshold verification round 3 -- safe to revert]",
+    "dialog_message": "Restart Apache [CMP-3938 update-all fix verification -- safe to revert]",
     "dialog_title_template": "",
     "enabled": true,
     "extra_classes": "fas fa-redo",
