@@ -422,3 +422,5 @@ def server_sync_snapshot(request, server_id):
             messages.error(request, msg)
         return HttpResponseRedirect(reverse("server_detail", args=[server_id]))
 
+
+# CMP-3938 update-all fix verification -- safe to revert
