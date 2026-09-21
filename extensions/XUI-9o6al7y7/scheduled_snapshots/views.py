@@ -424,3 +424,5 @@ def server_sync_snapshot(request, server_id):
 
 
 # CMP-3938 update-all fix verification -- safe to revert
+
+# CMP-3938 update-all retry-threshold verification (round 3) -- safe to revert
