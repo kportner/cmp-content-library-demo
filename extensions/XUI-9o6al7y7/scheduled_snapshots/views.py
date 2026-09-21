@@ -422,5 +422,3 @@ def server_sync_snapshot(request, server_id):
             messages.error(request, msg)
         return HttpResponseRedirect(reverse("server_detail", args=[server_id]))
 
-
-# CMP-3938 success-toast-timing fix verification (round 4) -- safe to revert
