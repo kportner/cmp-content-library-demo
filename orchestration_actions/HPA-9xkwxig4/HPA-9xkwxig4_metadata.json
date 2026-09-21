@@ -4,7 +4,7 @@
     "dependencies": {
         "hook": "plugins/OHK-992ksi06"
     },
-    "description": "Sets new Windows password on this instance for the user running the action. Then retrieves the password and stores it on the local server record to enable connectivity from CloudBolt. [CMP-3938 update-all fix verification -- safe to revert]",
+    "description": "Sets new Windows password on this instance for the user running the action. Then retrieves the password and stores it on the local server record to enable connectivity from CloudBolt.",
     "enabled": false,
     "hook_point": "Post-Network Verification",
     "icon": "new-win-logo_JJFIyqI.gif",
