@@ -222,7 +222,7 @@
         }
     ],
     "deployment_permissions": [],
-    "description": "This blueprint is created for deploying and configuring all AWS resources needed for HA type deployment. \r\nThis blueprint will create VPC in selected region and subnets in selected zones. The security group will be created with all required inbound rules. The Application load balancer will point to the instances available in auto-scaling group created. The route53 record will be created in selected domain. \r\nThe entire architecture is accessible via single endpoint URL (A record in route53) or with DNS of load balancer. [CMP-3938 update-flow test marker -- safe to revert]",
+    "description": "This blueprint is created for deploying and configuring all AWS resources needed for HA type deployment. \r\nThis blueprint will create VPC in selected region and subnets in selected zones. The security group will be created with all required inbound rules. The Application load balancer will point to the instances available in auto-scaling group created. The route53 record will be created in selected domain. \r\nThe entire architecture is accessible via single endpoint URL (A record in route53) or with DNS of load balancer.",
     "favorited": false,
     "icon": "cb_logo_r7Jnnno.jpg",
     "id": "BP-mrrvnspz",
