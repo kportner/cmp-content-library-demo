@@ -45,7 +45,7 @@
     "dependencies": {
         "hook": "plugins/OHK-0esooy8g"
     },
-    "description": "",
+    "description": "[CMP-3938 success-toast-timing fix verification round 4 -- safe to revert]",
     "enabled": true,
     "id": "RJB-q58hkeb9",
     "last_run": null,
