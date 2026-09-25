@@ -36,7 +36,7 @@
     "id": "RSA-59gvjhhh",
     "is_synchronous": false,
     "label": "Deregister Task Definition",
-    "last_updated": null,
+    "last_updated": "2026-09-25",
     "list_view_visible": true,
     "mcp_destructive_hint": null,
     "mcp_idempotent_hint": null,
