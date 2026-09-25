@@ -56,7 +56,7 @@
     "id": "SVA-nxdhsico",
     "is_synchronous": false,
     "label": "Clone VM",
-    "last_updated": "2026-09-25",
+    "last_updated": null,
     "list_view_visible": true,
     "mcp_destructive_hint": null,
     "mcp_idempotent_hint": null,

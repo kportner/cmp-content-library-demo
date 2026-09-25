@@ -49,7 +49,7 @@
     "enabled": true,
     "id": "RJB-q58hkeb9",
     "last_run": null,
-    "last_updated": "2026-09-25",
+    "last_updated": null,
     "name": "Cancel hung jobs from cloudbolt",
     "schedule": "",
     "type": "orchestration_hook"
