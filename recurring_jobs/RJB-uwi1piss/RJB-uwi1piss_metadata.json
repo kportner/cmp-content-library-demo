@@ -7,6 +7,7 @@
     },
     "description": "For any Blueprint that is configured to be populated from a definition stored in a remote source location, refresh that Blueprint using the Remote Source URL that is set on it. This is an automated alternative to using the manual refresh button on each such Blueprint.",
     "enabled": false,
+    "icon": "blueprint-logo.png",
     "id": "RJB-uwi1piss",
     "last_run": null,
     "last_updated": null,

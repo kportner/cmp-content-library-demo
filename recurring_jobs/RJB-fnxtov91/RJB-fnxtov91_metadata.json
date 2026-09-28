@@ -7,6 +7,7 @@
     },
     "description": "For any Blueprint that has a Discovery Plug-in specified, use that logic to discover and sync Resources of the type described by that Blueprint.",
     "enabled": false,
+    "icon": "Icon_Sync-512.png",
     "id": "RJB-fnxtov91",
     "last_run": null,
     "last_updated": null,
