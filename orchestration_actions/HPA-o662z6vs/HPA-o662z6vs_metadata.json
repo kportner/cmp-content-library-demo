@@ -9,7 +9,7 @@
     "hook_point": "Compute Server Rate",
     "icon": "aws_ObH4Q5H.png",
     "id": "HPA-o662z6vs",
-    "last_updated": null,
+    "last_updated": "2026-09-28",
     "name": "AWS Rate Hook With CB Configured Rate",
     "run_on_statuses": "",
     "run_seq": 5

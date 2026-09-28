@@ -16,7 +16,7 @@
     "id": "RSA-3avo5wzy",
     "is_synchronous": false,
     "label": "Asynchronously Power OFF Resource",
-    "last_updated": null,
+    "last_updated": "2026-09-28",
     "list_view_visible": true,
     "mcp_destructive_hint": null,
     "mcp_idempotent_hint": null,
