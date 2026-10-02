@@ -49,7 +49,7 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-15",
+    "last_updated": "2026-10-02",
     "management_actions": [
         {
             "dependencies": {
@@ -67,7 +67,7 @@
         }
     ],
     "metadata_version": "2026.1.0",
-    "name": "Amazon Aurora",
+    "name": "X Amazon Aurora",
     "resource_name_template": "RDS Aurora Database",
     "resource_type": {
         "icon": "fas fa-database",
