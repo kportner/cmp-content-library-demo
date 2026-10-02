@@ -10,8 +10,8 @@
     "icon": "power-on-off-3.png",
     "id": "RJB-17vg0zpp",
     "last_run": null,
-    "last_updated": "2026-10-02",
-    "name": "X Auto-power control servers",
+    "last_updated": null,
+    "name": "Auto-power control servers",
     "schedule": "0,15,30,45 * * * *",
     "type": "orchestration_hook"
 }
