@@ -21,7 +21,7 @@ ONLY material difference from OHK-pvo05e24 is the workspace-creation API path
 version wait).
 
 Pinned per blueprint as BLUEPRINT PARAMETERS (destination Resource, exactly
-one option each; see docs/hcp-no-code-setup.md section 6). CloudBolt treats a
+one option each; see blueprints/BP-00meiwwz/README.md, Setup step 4). CloudBolt treats a
 single-option parameter as provided -- hidden from the order form -- and
 copies it onto the deployment's Resource before any build item runs, so this
 plugin reads them from the resource. They are never order-form inputs:
@@ -379,7 +379,7 @@ def run(job, **kwargs):
             "TFC coordinates are missing: {}. The connection, organization, "
             "project, and no-code module ID are pinned as blueprint parameters "
             "of BP-00meiwwz (Parameters tab, destination Resource, exactly one "
-            "option each; see docs/hcp-no-code-setup.md section 6).".format(
+            "option each; see blueprints/BP-00meiwwz/README.md, Setup step 4).".format(
                 ", ".join(missing_coords)
             ),
         )

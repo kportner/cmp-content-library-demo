@@ -11,7 +11,7 @@ like every other change in this repo. All TFC REST access goes through the tfc_a
 
 What "latest" means: the version pinned on the no-code module in HCP
 Terraform (GET /no-code-modules/:id -> version-pin). HCP owns the pin; moving
-it is an admin step in HCP (docs/hcp-no-code-setup.md section 9). This action
+it is an admin step in HCP (blueprints/BP-00meiwwz/README.md, Module versions). This action
 moves an existing workspace to that pin.
 
 Idempotent and safe to re-run. Before anything is written it reads the
@@ -249,7 +249,7 @@ def _deploy_latest(job, resource):
                 "FAILURE",
                 "{}: module {} is pinned to v{} but no-code provisioning is "
                 "disabled on it in HCP Terraform, so the upgrade cannot be "
-                "initiated. Re-enable it (docs/hcp-no-code-setup.md section 4) "
+                "initiated. Re-enable it (blueprints/BP-00meiwwz/README.md, Setup step 2) "
                 "and retry.".format(label, nocode_module_id, pinned_version or "?"),
             )
 

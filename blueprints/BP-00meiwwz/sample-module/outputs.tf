@@ -4,7 +4,7 @@
 # never stores it. This module deliberately has no password output.
 
 output "vm_name" {
-  description = "Name of the VM. The HCP Terraform VM blueprint names its CloudBolt resource from this output; the no-code blueprint uses the order form's Workspace Name."
+  description = "Name of the VM."
   value       = var.vm_name
 }
 

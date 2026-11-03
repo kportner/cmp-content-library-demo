@@ -218,7 +218,7 @@ def _coordinates(blueprint):
         raise TFCConfigError(
             "Blueprint '{}' does not pin {}. Pin each as a blueprint parameter "
             "with exactly one option (Parameters tab, destination Resource; "
-            "docs/hcp-no-code-setup.md section 6).".format(
+            "blueprints/BP-00meiwwz/README.md, Setup step 4).".format(
                 blueprint.name, ", ".join(missing)
             )
         )

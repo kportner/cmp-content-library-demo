@@ -127,7 +127,7 @@ logger = ThreadLogger(__name__)
 # defined here. They are pinned per blueprint (hidden fields in the blueprint's
 # custom form), read by the plugins, and passed into the client methods as
 # arguments -- so one tfc_api module serves many blueprints, each pinned to its
-# own Terraform config. See docs/hcp-terraform-setup.md and the build plugin.
+# own Terraform config. See the blueprint README and the build plugin.
 
 # Display label recorded on each workspace as "source-name" next to the
 # portal URL ("source-url"), so TFC users can navigate back to the owning CMP.
@@ -1845,8 +1845,7 @@ class TFCClient(object):
         undocumented internal endpoint), so the documented workspaces API is
         the source of truth here: any repo already tracked by a workspace is
         offered. A brand-new repo no workspace tracks yet is seeded by
-        creating one throwaway workspace on it in TFC -- see the bootstrap
-        note in docs/hcp-terraform-setup.md.
+        creating one throwaway workspace on it in TFC.
         Docs: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
               (GET /organizations/:organization_name/workspaces;
               filter[project][id]; attributes.vcs-repo.identifier)
@@ -1894,8 +1893,7 @@ class TFCClient(object):
                 return project["id"]
         raise TFCConfigError(
             "TFC project '{}' was not found in organization '{}'. Create it "
-            "(see docs/hcp-terraform-setup.md) or correct the project pinned on "
-            "the blueprint's build item.".format(project_name, self.organization)
+            "or correct the project pinned on the blueprint.".format(project_name, self.organization)
         )
 
     def get_vcs_oauth_token_id(self):
@@ -1928,7 +1926,7 @@ class TFCClient(object):
                 return tokens[0]["id"]
         raise TFCConfigError(
             "No VCS OAuth token exists in TFC organization '{}'. Connect a "
-            "VCS provider to the organization (see docs/hcp-terraform-setup.md) "
+            "VCS provider to the organization "
             "so workspaces can track the blueprint's Terraform "
             "repo.".format(self.organization)
         )
@@ -2247,8 +2245,7 @@ class TFCClient(object):
         "registry_module_id", "namespace", "name", "provider"}``. Read from
         the registry-modules listing: a module enabled for no-code carries
         ``attributes.no-code`` true and ``relationships.no-code-modules.data``
-        with its nocode-* ID -- observed live on HCP Terraform (2026-10,
-        docs/hcp-no-code-setup.md section 4); the public reference documents
+        with its nocode-* ID -- observed live on HCP Terraform (2026-10); the public reference documents
         the listing but not those two keys, so a module without them is
         skipped rather than guessed at. A module with several no-code IDs
         (not seen in practice) yields one entry per ID.
@@ -3336,7 +3333,7 @@ def resolve_connection_info(connection_info_ref=None):
             "label. Create one (Admin > Connection Info) with protocol https, "
             "ip {} (or your TFE host), port 443, an HCP Terraform TEAM token "
             "in the password field, and the '{}' label. See "
-            "docs/hcp-terraform-setup.md.".format(
+            "the blueprint's README.".format(
                 CONNECTION_INFO_LABEL, TFC_DEFAULT_HOST, CONNECTION_INFO_LABEL
             )
         )
@@ -3381,7 +3378,7 @@ def get_client(organization, connection_info_ref=None):
         raise TFCConfigError(
             "No TFC organization was provided. It is selected on the order "
             "form and stored on the resource for day-2/teardown -- see "
-            "docs/hcp-terraform-setup.md."
+            "the blueprint's README."
         )
     connection_info = resolve_connection_info(connection_info_ref)
     client = _client_from_connection_info(connection_info, organization=organization)

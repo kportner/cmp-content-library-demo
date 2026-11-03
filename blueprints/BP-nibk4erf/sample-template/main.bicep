@@ -1,16 +1,7 @@
-// Generic test template for the CloudBolt Bicep deployment engine.
+// Sample template for the CloudBolt Bicep Deployment blueprint: one Azure
+// Storage Account. The output `resourceName` names the CloudBolt resource.
 //
-// Deploys a single Azure Storage Account. It is intentionally shaped to
-// exercise every branch of the engine's parameter-schema extractor and the
-// scaffold-bicep curation flow:
-//   - required input, no default          -> storageAccountName
-//   - length constraints                  -> storageAccountName (@minLength/@maxLength)
-//   - expression default (pin-by-omission)-> location (resourceGroup().location)
-//   - literal default + @allowed dropdown -> sku, accountKind, accessTier
-//   - untyped object -> JSON free-text    -> tags
-//   - output-driven resource naming       -> output `resourceName`
-//
-// Azure resource reference (AGENTS.md cardinal rule 5 — cited, not guessed):
+// Azure resource reference:
 // https://learn.microsoft.com/en-us/azure/templates/microsoft.storage/storageaccounts
 // api-version 2026-04-01 (current stable, verified June 2026).
 

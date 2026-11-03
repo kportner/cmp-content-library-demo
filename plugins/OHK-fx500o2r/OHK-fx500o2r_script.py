@@ -133,7 +133,7 @@ def _tfc_variable_options(parameters):
             400,
             "Blueprint {} has no pinned tfc_connection_info / tfc_nocode_module_id "
             "(blueprint parameters with exactly one option; see "
-            "docs/hcp-no-code-setup.md section 6).".format(blueprint.global_id),
+            "blueprints/BP-00meiwwz/README.md, Setup step 4).".format(blueprint.global_id),
         )
     client = get_options_client(connection_info)
     all_options = client.get_no_code_variable_options(module_id)

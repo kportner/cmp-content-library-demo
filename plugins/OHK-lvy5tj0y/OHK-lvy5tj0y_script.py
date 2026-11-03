@@ -281,8 +281,7 @@ def run(job, resource=None, **kwargs):
             "Resource '{}' has no tfc_workspace_id value, so there is no HCP "
             "Terraform workspace to update -- provisioning likely did not "
             "complete. Re-order its blueprint, or delete this resource and "
-            "start over. See the blueprint's setup runbook under "
-            "docs/.".format(resource.name),
+            "start over.".format(resource.name),
         )
 
     # Coordinates seeded on the resource by the build plugin. The connection
@@ -398,9 +397,8 @@ def run(job, resource=None, **kwargs):
                 "A change is already pending on this deployment's TFC "
                 "workspace '{}': {}. Wait for it to complete (or be approved/"
                 "rejected), then retry. If its CloudBolt job is gone -- e.g. "
-                "a jobengine restart killed a paused approval -- see the "
-                "recovery section of the blueprint's setup runbook under "
-                "docs/.".format(
+                "a jobengine restart killed a paused approval -- discard the run "
+                "from the resource's Terraform tab or in HCP Terraform.".format(
                     workspace_name or workspace_id, "; ".join(descriptions)
                 ),
             )

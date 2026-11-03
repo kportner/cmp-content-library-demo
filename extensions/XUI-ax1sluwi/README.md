@@ -5,7 +5,7 @@ Adds two tabs to resources provisioned by the HCP Terraform No-Code Module bluep
 - **Terraform**: workspace summary (lock, Terraform version, execution mode, source repo or no-code module, drift assessment, latest cost estimate), a banner for pending runs with a **Discard** button, the run history with plan add/change/destroy counts and a link to the CloudBolt job that created each run, and the resources Terraform manages. For a no-code workspace the Source cell shows the module's name, the version the workspace runs and its `nocode-…` ID; when HCP Terraform pins a different version, an **Update available** notice appears with a **Deploy Latest Version** button (shown to users allowed to run that action on the resource).
 - **Terraform Variables**: read-only workspace variables and the variable sets the workspace inherits. Sensitive values are never shown.
 
-Editing variables stays in the blueprints' resource actions (Terraform Update, Resize, Update Variables), so every change goes through a plan-approval job.
+The tabs are read-only apart from Discard; variables change through the blueprint's Update Variables action.
 
 ## Prerequisites
 - CloudBolt 8.6 or later.
