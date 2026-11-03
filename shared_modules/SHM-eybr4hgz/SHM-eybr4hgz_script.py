@@ -157,7 +157,7 @@ class GitHubConnection(Session):
             if not ALLOW_ANONYMOUS_FALLBACK:
                 raise Exception(
                     f'ConnectionInfo "{name}" does not exist. Create it per '
-                    f"blueprints/BP-nibk4erf/README.md, Setup step 1 (token in the password field)."
+                    f"blueprints/BP-p7zmh96m/README.md, Setup (token in the password field)."
                 )
             gh = cls("anonymous")
             gh._notify_anonymous(f'ConnectionInfo "{name}" does not exist')

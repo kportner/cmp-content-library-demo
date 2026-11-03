@@ -29,7 +29,7 @@ shared_modules; the closest precedent is in extensions/ Django views
 XUI-i4kzuy3y). Those run outside the jobengine, so whether a jobengine worker
 may exec a downloaded binary from the cache dir (no noexec mount / SELinux
 denial) MUST be verified on a representative appliance before relying on this
-module (see blueprints/BP-nibk4erf/README.md).
+module (see blueprints/BP-p7zmh96m/README.md).
 """
 import ast
 import base64
@@ -59,7 +59,7 @@ logger = ThreadLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Config block — reviewable, versioned (this repo is config-as-code).
-# Operators adjust these per blueprints/BP-nibk4erf/README.md.
+# Operators adjust these per blueprints/BP-p7zmh96m/README.md, Engine settings.
 # ---------------------------------------------------------------------------
 
 # Pinned Bicep CLI. The standalone binary is self-contained (no .NET runtime).
@@ -737,7 +737,7 @@ def compile_template(checkout_root, template_path, version=BICEP_VERSION):
         raise BicepEngineError(
             "Bicep binary is present but could not be executed. The cache dir "
             "may be on a noexec mount or blocked by SELinux — see the appliance "
-            "exec-permission check in blueprints/BP-nibk4erf/README.md, Setup step 2."
+            "exec-permission check in blueprints/BP-p7zmh96m/README.md, Setup step 1."
         )
     except subprocess.TimeoutExpired:
         raise BicepEngineError(
