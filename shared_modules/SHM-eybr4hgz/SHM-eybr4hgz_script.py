@@ -18,7 +18,7 @@ For the Bicep deployment engine this module adds:
 Auth tokens appear ONLY in the Authorization header — never in a URL, log line,
 or job output.
 
-Credentials are optional for public repositories (POC posture, see
+Credentials are optional for public repositories (see
 ALLOW_ANONYMOUS_FALLBACK): when the "GitHub" ConnectionInfo is missing, its
 token field is empty, or GitHub rejects the credential (HTTP 401/403), the
 client drops the Authorization header, says so in the job log, and continues
@@ -56,7 +56,7 @@ HTTP_TIMEOUT_S = 60
 # sync (export redacts it).
 CONNECTION_INFO_NAME = "GitHub"
 
-# POC posture: fall back to unauthenticated GitHub access when the ConnectionInfo
+# Fall back to unauthenticated GitHub access when the ConnectionInfo
 # is missing, has an empty token, or the credential is rejected. Public repos
 # only; anonymous requests share GitHub's 60/hour per-IP primary rate limit
 # (5,000/hour with a token). Set False to require a working credential.

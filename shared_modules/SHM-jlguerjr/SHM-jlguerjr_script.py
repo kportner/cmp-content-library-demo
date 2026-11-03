@@ -267,7 +267,7 @@ class TFCRunFailedError(TFCError):
 # -----------------------------------------------------------------------------
 # Run-status classification (pure)
 # -----------------------------------------------------------------------------
-# Classification mirrors the plan's run-status table. The decision gate is
+# The decision gate is
 # actions.is-confirmable, NOT a specific status: cost estimation and policy
 # stages are conditionally present, so "the status right before confirmable"
 # is not stable across organizations.
@@ -327,7 +327,7 @@ def classify_run(run_data):
     if status == "errored":
         return RUN_CLASS_ERRORED
     if status == "policy_override":
-        # Out of POC scope -- callers fail with guidance to resolve in TFC.
+        # Not supported -- callers fail with guidance to resolve in TFC.
         return RUN_CLASS_POLICY_OVERRIDE
     if actions.get("is-confirmable"):
         return RUN_CLASS_CONFIRMABLE
@@ -3695,7 +3695,7 @@ def run_with_plan_approval(job, client, workspace_id, message,
     "run_id": ..., "run_url": ...}`` (plus plan counts when fetched);
     ``planned_and_finished`` is success-with-no-changes everywhere. Raises
     TFCRunFailedError (run URL attached) on errored/discarded/canceled/
-    force_canceled, and on ``policy_override`` (out of POC scope) with
+    force_canceled, and on ``policy_override`` (not supported) with
     guidance to resolve the policy in the TFC UI.
 
     Reject ownership: this function -- never the calling plugin -- catches
@@ -3798,7 +3798,7 @@ def _drive_run_with_ownership(job, client, run_id, run_url, auto_confirm, on_rej
         # The run reached a classified terminal/awaiting state (errored,
         # discarded, or policy_override). It is already final, or -- for
         # policy_override -- intentionally left for the operator to resolve in
-        # the TFC UI per the plan. Do not discard; the message carries the URL.
+        # the TFC UI. Do not discard; the message carries the URL.
         raise
     except TFCError:
         # An UNEXPECTED failure (a 5xx that outlived _request's transient
@@ -3935,8 +3935,8 @@ def _terminal_result(job, classification, run_id, run_url, summary=None):
         )
     elif classification == RUN_CLASS_POLICY_OVERRIDE:
         raise TFCRunFailedError(
-            "TFC run {} requires a policy override, which is out of scope "
-            "for this integration. Resolve the policy check in the TFC UI "
+            "TFC run {} requires a policy override, which this integration "
+            "does not support. Resolve the policy check in the TFC UI "
             "({}), then retry the action.".format(run_id, run_url),
             run_url=run_url,
         )

@@ -261,9 +261,8 @@ def run(job, resource=None, **kwargs):
     # dialog, the API and MCP deliver the JSON object string, which the
     # template engine renders below. The rendered form is
     # triple-quoted for parse_params_payload.
-    # KNOWN LIMITATION (shared with the build plugins, deferred to a form-side
-    # / encoding fix per the plan): a rendered value whose repr contains
-    # triple double-quotes could terminate the literal early. The native
+    # KNOWN LIMITATION (shared with the build plugins): a rendered value whose
+    # repr contains triple double-quotes could terminate the literal early. The native
     # kwarg path is immune, which is one more reason custom forms prefer it.
     params_payload = kwargs.get("parameters")
     if params_payload is None or isinstance(params_payload, str):

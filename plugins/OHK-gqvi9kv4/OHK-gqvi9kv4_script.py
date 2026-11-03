@@ -113,8 +113,8 @@ def _ensure_custom_fields():
 
 
 def _ensure_dynamic_cf(name, label, show_on_servers=False, show_as_attribute=False):
-    """Create a per-parameter/output STR mirror field on demand (POC: STR keeps
-    the global CF namespace type-uniform; see the plan's namespacing note).
+    """Create a per-parameter/output STR mirror field on demand (STR keeps the
+    global CF namespace type-uniform).
 
     Visibility flags are creation-time defaults only — `get_or_create` never
     overrides an operator's later retuning of an existing field."""

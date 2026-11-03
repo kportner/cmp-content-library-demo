@@ -126,7 +126,7 @@ SUPPORTED_SCOPES = (SCOPE_RESOURCE_GROUP, SCOPE_SUBSCRIPTION)
 DEFAULT_STACK_LOCATION = "eastus"
 STACK_LOCATION_PARAM_CANDIDATES = ["rgLocation", "resourceGroupLocation", "location"]
 
-# Deny-settings default for the POC: none. When set to denyDelete /
+# Deny-settings default: none. When set to denyDelete /
 # denyWriteAndDelete, create_or_update_stack asserts the engine SP is excluded
 # (see _assert_self_excluded) so the engine can still manage its own stack.
 DENY_SETTINGS_MODE = "none"
@@ -704,8 +704,8 @@ def compile_template(checkout_root, template_path, version=BICEP_VERSION):
     """
     Compile <checkout_root>/<template_path> to ARM JSON and return the parsed
     dict. If template_path is already ARM JSON (.json), it is parsed directly
-    (pre-compiled path is out of POC scope for .bicep-only inputs, but parsing
-    a committed .json costs nothing). Compile errors are classified author
+    (the engine is built for .bicep templates, but parsing a committed .json
+    costs nothing). Compile errors are classified author
     (template bug) vs operator (module restore / egress) so the right person is
     sent to debug.
 
