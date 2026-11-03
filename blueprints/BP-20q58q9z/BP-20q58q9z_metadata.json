@@ -118,38 +118,7 @@
     ],
     "metadata_version": "2026.1.0",
     "name": "Azure Kubernetes Service",
-    "parameters": [
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
-            "constraints": "Unconstrained",
-            "description": null,
-            "destination": "Both",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "gen_options_hooks": [
-                {
-                    "dependencies": {
-                        "orchestration_hook": "orchestration_actions/HPA-qb0w86mi"
-                    },
-                    "enabled": true,
-                    "name": "Generate options for 'Expiration Date'"
-                }
-            ],
-            "global_options": [],
-            "id": "CF-kikjrmqr",
-            "label": "Expiration Date",
-            "name": "expiration_date",
-            "options": [],
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": false,
-            "show_as_attribute": false,
-            "show_on_servers": true,
-            "type": "DT",
-            "value_pattern_string": null
-        }
-    ],
+    "parameters": [],
     "resource_name_template": null,
     "resource_type": {
         "categories": [],

@@ -17,19 +17,15 @@ create resource groups). The scope is detected from the compiled ARM $schema
 (detect_target_scope), never guessed from inputs.
 
 Vendor APIs (Azure ARM deployment stacks, deployment what-if, the Bicep CLI,
-the Azure login token endpoint) are cited at each call site per AGENTS.md
-cardinal rule 5. Request/response shapes were grounded against current docs at
+the Azure login token endpoint) are cited at each call site.
+Request/response shapes were grounded against current docs at
 author time; re-verify on major Azure API changes. Secrets — the minted ARM
 access token and any @secure() parameter value — never appear in a URL, log
-line, exception message, or job output (cardinal rule 3).
+line, exception message, or job output.
 
-This repo has no prior art for subprocess/binary/tarball work in plugins or
-shared_modules; the closest precedent is in extensions/ Django views
-(settings.PROSERV_DIR writes in XUI-ycumvq8k, NamedTemporaryFile + shell-out in
-XUI-i4kzuy3y). Those run outside the jobengine, so whether a jobengine worker
-may exec a downloaded binary from the cache dir (no noexec mount / SELinux
-denial) MUST be verified on a representative appliance before relying on this
-module (see blueprints/BP-p7zmh96m/README.md).
+Whether a jobengine worker may exec a downloaded binary from the cache dir (no
+noexec mount / SELinux denial) MUST be verified on a representative appliance
+before relying on this module (see blueprints/BP-p7zmh96m/README.md).
 """
 import ast
 import base64
@@ -75,8 +71,7 @@ BICEP_SHA256 = "e17dc9a9888184886bb0c0051a3230b83b19f342749999f707bc571c3dfd2f45
 BICEP_DOWNLOAD_URL_TEMPLATE = (
     "https://github.com/Azure/bicep/releases/download/v{version}/bicep-linux-x64"
 )
-# Cache root under CloudBolt's sanctioned writable dir (the location
-# extensions/XUI-ycumvq8k/.../gen_rh_status.py writes to). The binary lands at
+# Cache root under CloudBolt's sanctioned writable dir. The binary lands at
 # <cache>/bicep/<version>/bicep so a version bump never races an in-use binary.
 BICEP_CACHE_ROOT = os.path.join(settings.PROSERV_DIR, "bicep")
 
@@ -208,8 +203,8 @@ def parse_params_payload(raw):
     """Parse a rendered parameters payload (str, dict, or list) into a flat dict.
 
     CloudBolt renders a complex action-input value via str() — a single-quoted
-    Python repr — so this tries ast.literal_eval first (the AGENTS.md cardinal-
-    rule-3 pattern for list/dict template vars) and falls back to json.loads for
+    Python repr — so this tries ast.literal_eval first (the pattern for
+    list/dict template vars) and falls back to json.loads for
     a JSON string carrying true/false/null. The result is then normalized: a
     SurveyJS Dynamic Panel's single-item list[dict] is stripped to the dict.
     """
@@ -990,7 +985,7 @@ class BicepArmClient(object):
         if self._token and time.time() < self._token_expiry:
             return self._token
         # Azure OAuth2 client-credentials. Endpoint/scope confirmed at author
-        # time; re-verify per cardinal rule 5.
+        # time; re-verify on major Azure API changes.
         # https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow
         url = f"{AZURE_LOGIN_BASE}/{self.tenant_id}/oauth2/v2.0/token"
         data = {
@@ -1091,7 +1086,7 @@ class BicepArmClient(object):
         """`rg` falsy => subscription-scoped stack URL.
         RG:  https://learn.microsoft.com/en-us/rest/api/resources/deployment-stacks/get-at-resource-group
         Sub: https://learn.microsoft.com/en-us/rest/api/resources/deployment-stacks/get-at-subscription
-        (both api-version 2024-03-01; re-verify per cardinal rule 5)."""
+        (both api-version 2024-03-01)."""
         return (
             f"{self._scope_prefix(rg)}/providers/Microsoft.Resources/"
             f"deploymentStacks/{name}?api-version={DEPLOYMENT_STACKS_API_VERSION}"
@@ -1200,7 +1195,7 @@ class BicepArmClient(object):
         """
         DELETE the stack with delete semantics. The unmanage-action query
         parameter names vary by api-version — confirm against the current REST
-        delete reference at the call site (cardinal rule 5). 'deleteAll' deletes
+        delete reference at the call site. 'deleteAll' deletes
         managed resources; we never force-delete.
         """
         base = self._stack_url(rg, name)
@@ -1208,7 +1203,7 @@ class BicepArmClient(object):
         # https://learn.microsoft.com/en-us/rest/api/resources/deployment-stacks/delete-at-subscription
         # (api-version 2024-03-01; identical unmanageAction.* query params at
         # both scopes). Verify the exact names against the current delete
-        # reference per cardinal rule 5. For a subscription-scoped stack,
+        # reference. For a subscription-scoped stack,
         # ResourceGroups=delete is what removes the RGs the template created.
         sep = "&"
         if mode == "deleteAll":
@@ -1245,7 +1240,7 @@ class BicepArmClient(object):
         https://learn.microsoft.com/en-us/rest/api/resources/deployments/what-if
         https://learn.microsoft.com/en-us/rest/api/resources/deployments/what-if-at-subscription-scope
         (api-version 2025-04-01; WhatIfOperationResult.properties.changes;
-        re-verify per cardinal rule 5).
+        re-verify on major Azure API changes).
         """
         url = (f"{self._scope_prefix(rg)}/providers/Microsoft.Resources/"
                f"deployments/{deployment_name}/whatIf"

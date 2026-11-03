@@ -12,7 +12,7 @@ Deleting a resource group deletes EVERYTHING inside it. This plugin therefore:
 
 Idempotency requirement: this plugin returns WARNING (not FAILURE) when the
 group, its metadata, or its handler can no longer be found, so re-runs and
-already-deleted resources tear down cleanly. See docs/agents/plugin-templates.md.
+already-deleted resources tear down cleanly.
 
 RBAC: the Azure handler is rehydrated from the stored resource-handler ID, which
 was itself derived from an RBAC-gated Environment selection at build time.
@@ -21,7 +21,7 @@ External API: Azure Resource Manager via azure-mgmt-resource for the group
 itself; management locks are read over REST (api-version 2016-09-01) through
 shared_modules/azure_management_locks, because the locks SDK client is not
 installed on CloudBolt appliances. Operation shapes anchored to Microsoft's
-current docs (cited at each call site) per docs/agents/external-apis.md.
+current docs (cited at each call site).
 
 Returns a 3-tuple: (status, output_msg, error_msg)
   status: "SUCCESS" | "WARNING" | "FAILURE"

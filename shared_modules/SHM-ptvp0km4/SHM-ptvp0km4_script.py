@@ -14,8 +14,7 @@ extension. It has four parts:
 2. ``AKSCluster`` -- one managed cluster: read it, its upgrade profile, its
    agent pools (node pools), and their upgrade profiles; create, scale,
    upgrade, and delete node pools; upgrade the control plane; read the
-   admin and user kubeconfigs. Every call cites the REST reference it follows
-   (docs/agents/external-apis.md).
+   admin and user kubeconfigs. Every call cites the REST reference it follows.
 
 3. CloudBolt-side helpers -- the custom fields stamped on a Kubernetes
    Cluster resource and on its AKS Node Pool sub-resources, the Azure
@@ -324,7 +323,6 @@ def parse_resource_id(resource_id):
     """(subscription, resource_group, name) of an ARM resource id; missing parts are ''.
 
     /subscriptions/{sub}/resourceGroups/{rg}/providers/{ns}/{type}/{name}
-    See docs/agents/common-patterns.md (Parsing Azure Resource IDs).
     """
     parts = str(resource_id or "").strip("/").split("/")
     lowered = [p.lower() for p in parts]
@@ -667,8 +665,7 @@ def azure_environments_for_group(group):
 
     ``Group.get_available_environments()`` returns the environments entitled
     to the group (and its ancestors) plus every unconstrained environment;
-    only those backed by an Azure resource handler are kept
-    (docs/agents/rbac-and-security.md).
+    only those backed by an Azure resource handler are kept.
     """
     if group is None:
         return []
@@ -712,8 +709,7 @@ def cluster_for_resource(resource):
     The handler comes from the environment the cluster was ordered into
     (``env_id``) or, for a discovered cluster, from ``azure_rh_id``; the
     resource group and name from ``aks_resource_group`` and
-    ``aks_cluster_name``. The handler stays server-side
-    (docs/agents/rbac-and-security.md).
+    ``aks_cluster_name``. The handler stays server-side.
     """
     from resourcehandlers.azure_arm.models import AzureARMHandler
 

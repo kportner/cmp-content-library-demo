@@ -26,12 +26,12 @@ Expected Action Inputs (declared in OHK-prew0osh_metadata.json):
   - team_group_name (STR, optional)    : OpenShift group (listed from the cluster)
   - network_isolation (BOOL, optional) : apply isolation NetworkPolicies
 
-Expiration comes from the blueprint's standard expiration_date parameter, which
-CloudBolt stores on the Resource before this plugin runs; it is read from there
-and mirrored onto the namespace as an annotation.
+The blueprint sets no expiration date. When the Resource has an
+expiration_date value (an Expiration Date parameter added to the blueprint),
+it is mirrored onto the namespace as an annotation.
 
 RBAC: end users pick an Environment; the resource handler is derived from it
-inside run() and never shown on the order form (docs/agents/rbac-and-security.md).
+inside run() and never shown on the order form.
 
 Returns a 3-tuple: (status, output_msg, error_msg)
 """
@@ -101,7 +101,6 @@ def generate_options_for_env_id(field, **kwargs):
     explicitly entitled to the requesting group (and its ancestors) PLUS any
     unconstrained environments (no groups assigned). Users must be able to
     order into both, so never filter Environment by group__in alone.
-    See docs/agents/rbac-and-security.md.
     """
     group = _resolve_group(kwargs.get("group"))
     if not group:

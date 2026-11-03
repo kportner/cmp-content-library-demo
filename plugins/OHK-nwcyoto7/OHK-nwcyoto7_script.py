@@ -13,8 +13,7 @@ Azure's PATCH on a resource group replaces the whole tags collection when tags
 are supplied, so merge mode reads the current tags first and sends the union.
 
 External API: Azure Resource Manager via azure-mgmt-resource. Operation shapes
-anchored to Microsoft's current docs (cited at the call site) per
-docs/agents/external-apis.md.
+anchored to Microsoft's current docs (cited at the call site).
 
 Entry point: run(job, resource, **kwargs) -> (status, output_msg, error_msg)
 """

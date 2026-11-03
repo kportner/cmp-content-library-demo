@@ -16,7 +16,7 @@ For the Bicep deployment engine this module adds:
     when a template references files outside its own directory.
 
 Auth tokens appear ONLY in the Authorization header — never in a URL, log line,
-or job output (AGENTS.md cardinal rule 3 / docs/agents/rbac-and-security.md).
+or job output.
 
 Credentials are optional for public repositories (POC posture, see
 ALLOW_ANONYMOUS_FALLBACK): when the "GitHub" ConnectionInfo is missing, its
@@ -53,7 +53,7 @@ HTTP_TIMEOUT_S = 60
 # The ConnectionInfo that holds the GitHub credential. The build/day-2 plugins
 # resolve this by name so the integration is config-as-code; the token lives in
 # the ConnectionInfo password (PAT) field and is re-entered after every repo
-# sync (export redacts it — docs/agents/metadata-schemas.md round-trip caveat).
+# sync (export redacts it).
 CONNECTION_INFO_NAME = "GitHub"
 
 # POC posture: fall back to unauthenticated GitHub access when the ConnectionInfo
@@ -365,7 +365,7 @@ class GitHubConnection(Session):
 
         GitHub REST: GET /repos/{owner}/{repo}/contents/{path}?ref={ref}
         https://docs.github.com/en/rest/repos/contents#get-repository-content
-        Limits (confirmed against current docs; re-verify per cardinal rule 5):
+        Limits (confirmed against current docs):
         a directory listing is capped at 1,000 entries; file bodies are only
         inlined up to 1 MB, which is why get_repo_file() uses the raw media
         type instead of the base64 `content` field.
@@ -399,7 +399,7 @@ class GitHubConnection(Session):
         jobengine's memory.
 
         https://docs.github.com/en/rest/repos/contents#get-repository-content
-        (custom media types section; re-verify per cardinal rule 5).
+        (custom media types section).
         """
         url = f"{self.base_url}/repos/{repo}/contents/{path.strip('/')}"
         params = {"ref": ref} if ref else None
@@ -436,7 +436,7 @@ class GitHubConnection(Session):
         GitHub REST: GET /repos/{owner}/{repo}/tarball/{ref}
         https://docs.github.com/en/rest/repos/contents#download-a-repository-archive-tar
         (endpoint + redirect behavior confirmed against current docs at author
-        time; re-verify on major GitHub API changes per cardinal rule 5).
+        time; re-verify on major GitHub API changes).
 
         GitHub responds 302 to a short-lived pre-signed codeload URL; requests
         follows the redirect and strips the Authorization header on the

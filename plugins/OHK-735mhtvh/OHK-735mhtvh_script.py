@@ -41,14 +41,13 @@ Expected Action Inputs (declared in OHK-735mhtvh_metadata.json):
   - aks_ns_team_principals (TXT, optional)      : Entra object IDs, one per line
   - aks_ns_team_access_level (STR, optional)    : edit | view | admin
 
-Expiration comes from the blueprint's standard expiration_date parameter,
-which CloudBolt stores on the Resource before this plugin runs; it is read
-from there and mirrored onto the namespace as an annotation.
+The blueprint sets no expiration date. When the Resource has an
+expiration_date value (an Expiration Date parameter added to the blueprint),
+it is mirrored onto the namespace as an annotation.
 
 RBAC: end users pick a cluster, offered only when the ordering group can use
 the cluster's own Environment; the Azure handler is never shown and is used
-only server-side, to call Azure Resource Manager
-(docs/agents/rbac-and-security.md).
+only server-side, to call Azure Resource Manager.
 
 Returns a 3-tuple: (status, output_msg, error_msg)
 """

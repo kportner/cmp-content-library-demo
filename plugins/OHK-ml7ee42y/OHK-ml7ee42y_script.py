@@ -26,8 +26,7 @@ Each adopted namespace gets what an ordered one has:
 RBAC: discovery enumerates every GKE cluster; CloudBolt filters the returned
 resources by each user's access.
 
-Discovery contract (servicecatalog/models.py, ServiceBlueprint.sync_resources;
-docs/agents/plugin-templates.md section 2):
+Discovery contract (servicecatalog/models.py, ServiceBlueprint.sync_resources):
   - The plugin only returns dicts; the sync creates, updates or reactivates
     the resources and creates any parameter that does not exist yet.
   - RESOURCE_IDENTIFIER names the field carrying the cluster-native unique ID

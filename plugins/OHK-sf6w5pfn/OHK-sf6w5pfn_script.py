@@ -21,8 +21,7 @@ External API: Azure Resource Manager management locks over REST
 (api-version 2016-09-01) through shared_modules/azure_management_locks. The
 locks SDK client (azure.mgmt.resource.locks) is not installed on CloudBolt
 appliances, so this plugin imports no Azure SDK. Operation shapes are anchored
-to Microsoft's current docs, cited in the shared module, per
-docs/agents/external-apis.md.
+to Microsoft's current docs, cited in the shared module.
 
 Entry point: run(job, resource, **kwargs) -> (status, output_msg, error_msg)
 """

@@ -17,10 +17,9 @@ Creates an AKS cluster in an Azure environment the ordering group can use. The c
 | Day-2 action | RSA-gp2aywcz | Upgrade AKS Version (hook OHK-ojf2vvq1) |
 | Day-2 action | RSA-jttbwkm5 | Create AKS Namespace (hook OHK-kb4pv2yq, shared module SHM-cozv547n) |
 | Day-2 action | RSA-my8fifei | Manage AKS Cluster Groups (hook OHK-yzmq0kzu) |
-| Options hook | HPA-qb0w86mi | Generate options for 'Expiration Date' (hook OHK-cfciy0fo) |
 | UI extension | [XUI-nr5iiu60](../../extensions/XUI-nr5iiu60/) | Azure AKS Cluster tabs (Cluster, Node pools, Workloads, Groups) |
 
-Order form: Cluster Name, Environment, Resource Group, Kubernetes Version, System Node Size, System Node Count, Pricing Tier, Automatic Upgrade (required), and Autoscale Maximum, Private Cluster, Cluster Admin Entra Groups, Entitled CloudBolt Groups, Expiration Date (optional).
+Order form: Cluster Name, Environment, Resource Group, Kubernetes Version, System Node Size, System Node Count, Pricing Tier, Automatic Upgrade (required), and Autoscale Maximum, Private Cluster, Cluster Admin Entra Groups, Entitled CloudBolt Groups (optional).
 
 ## Prerequisites
 - An Azure resource handler with at least one environment. Resource Group lists the environment's resource groups and System Node Size its Node Size options (B-series sizes are left out; Microsoft requires at least 4 vCPUs for system pools). The order form lists environments, not handlers.
@@ -45,4 +44,3 @@ Order form: Cluster Name, Environment, Resource Group, Kubernetes Version, Syste
 - Teardown refuses while namespace landing zones remain on the cluster, naming them and their groups. It then deletes the cluster (AKS removes its node pools and node resource group), the CloudBolt orchestrator and its environments, and the node pool sub-resources.
 - Discovery returns every AKS cluster in each Azure handler's subscription, matched by Azure resource ID, and CloudBolt's sync adopts new ones into the `Unassigned` group, refreshes the ones it tracks, reactivates Historical ones, and recovers a cluster whose build failed after Azure created it. It also refreshes the node pools of tracked clusters (a new cluster's pools follow on the next discovery or with List AKS Node Pools) and registers or refreshes each running cluster's orchestrator; stopped clusters keep their existing orchestrator credentials. A cluster whose build is still running is skipped.
 - Discovery decides what to retire, so leave the blueprint's `auto_historical_resources` off. A tracked cluster or node pool is marked Historical only when its handler was read, it is missing from the listing, and Azure answers a GET of its resource ID with not found (`ResourceNotFound`, `NotFound`, `ParentResourceNotFound`, or `ResourceGroupNotFound`); a retired cluster's node pools go with it. A handler, cluster, or call that fails retires nothing, and a resource found again is set back to Active. Retiring a cluster leaves its orchestrator and environments in place.
-- Expiration Date defaults to 7 days out. Nothing in this blueprint acts on it.

@@ -2,7 +2,7 @@
 env_options -- RBAC-gated option sources derived from a CloudBolt Environment.
 
 Generic, blueprint-agnostic helpers for order forms that must not expose a
-resource handler (AGENTS.md cardinal rule 4): the user picks an Environment,
+resource handler: the user picks an Environment,
 and everything Azure-specific -- subscription, tenant, location, resource
 groups, subnets, images, sizes -- is derived from it server-side.
 

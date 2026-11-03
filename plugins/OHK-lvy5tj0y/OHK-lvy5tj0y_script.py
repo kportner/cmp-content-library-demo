@@ -1,9 +1,8 @@
 """
 CloudBolt Day-2 resource action: Terraform Update (shared, template-agnostic).
 
-ONE update plugin for every HCP Terraform (TFC) workspace-per-deployment
-blueprint in this repo -- the VCS-backed "HCP Terraform VM" (BP-b0qm83lh) and
-the "HCP Terraform No-Code Module" (BP-00meiwwz) both point their day-2
+ONE update plugin for HCP Terraform (TFC) workspace-per-deployment
+blueprints; the "HCP Terraform No-Code Module" (BP-00meiwwz) points its day-2
 resource action at it. It edits the VALUES of the variable set a deployment
 already manages (tfc_variable_names, seeded by its build plugin), never the
 schema, and applies the change through a new TFC run with the same human
@@ -84,7 +83,7 @@ No environment / resource-handler coupling here: the build plugin already
 wrote the deployment's ARM_SUBSCRIPTION_ID / ARM_TENANT_ID onto the workspace
 from the CloudBolt environment it was ordered into, and TFC holds the
 credentials, so this action only edits terraform-category variables and never
-touches a resource handler (AGENTS.md cardinal rule 4).
+touches a resource handler.
 
 Returns a 3-tuple: (status, output_msg, error_msg)
   status: "SUCCESS" | "WARNING" | "FAILURE" (WARNING: applied, but a VM listed
@@ -136,7 +135,7 @@ def _resource_csv(resource, field_name):
 def _safe_keys(names):
     """Join operator-controlled key names for a returned message, neutralizing
     braces so a stray { or } in a pasted JSON key can't crash CloudBolt's
-    synchronous str.format/format_html message path (see SHM-5hjzm9e4)."""
+    synchronous str.format/format_html message path."""
     return ", ".join(names).replace("{", "(").replace("}", ")")
 
 
@@ -260,7 +259,7 @@ def run(job, resource=None, **kwargs):
     # A custom action form hands the Dynamic Panel over as a native
     # list[dict] in kwargs (no template rendering involved). The built-in
     # dialog, the API and MCP deliver the JSON object string, which the
-    # template engine renders below. Cardinal rule 3: the rendered form is
+    # template engine renders below. The rendered form is
     # triple-quoted for parse_params_payload.
     # KNOWN LIMITATION (shared with the build plugins, deferred to a form-side
     # / encoding fix per the plan): a rendered value whose repr contains

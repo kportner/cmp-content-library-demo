@@ -39,8 +39,7 @@ Reject-path ownership: the engine -- and only the engine -- catches
 caller's optional ``on_reject`` callback, then re-raises so the cancellation
 completes. Plugins must never catch ``CancelJobException`` themselves.
 
-Vendor API references (per docs/agents/external-apis.md, each call site below
-also cites its doc):
+Vendor API references (each call site below also cites its doc):
 
 - API conventions / rate limiting / pagination:
   https://developer.hashicorp.com/terraform/cloud-docs/api-docs
@@ -343,10 +342,7 @@ def _safe_text(text, limit=600):
     """
     Sanitize external text for inclusion in CloudBolt messages: strip braces
     (CloudBolt's synchronous action path runs messages through format_html /
-    str.format, where literal braces crash -- see SHM-5hjzm9e4) and truncate.
-
-    Deliberate fork of SHM-5hjzm9e4's safe_message (this variant adds
-    truncation) so this module keeps zero cross-SHM dependencies.
+    str.format, where literal braces crash) and truncate.
     """
     if not text:
         return ""
@@ -562,7 +558,7 @@ def parse_params_payload(raw, require_dict=False):
     """Parse a rendered ``parameters`` payload (str, dict, or list) into a dict.
 
     Tries ``ast.literal_eval`` first (CloudBolt renders complex values as a
-    Python repr -- the AGENTS.md cardinal-rule-3 list/dict pattern), then falls
+    Python repr), then falls
     back to ``json.loads`` for a JSON string carrying true/false/null. The
     parsed value is normalized by ``coerce_params_payload``: the build funnel
     (default) unwraps a Dynamic Panel's single-item ``list[dict]``; the day-2
@@ -1429,8 +1425,8 @@ def _render_plan_json(plan):
 # NOT a full diagnostic parser: it captures the summary line only; the full
 # multi-line warning body (including the offending variable name) stays in the
 # plan log at the TFC run URL.
-# Docs (warning/diagnostic formatting in plan output; re-verify per cardinal
-# rule 5): https://developer.hashicorp.com/terraform/cloud-docs/api-docs/plans
+# Docs (warning/diagnostic formatting in plan output):
+#          https://developer.hashicorp.com/terraform/cloud-docs/api-docs/plans
 #          https://developer.hashicorp.com/terraform/cli/commands/plan
 # Char class = an optional gutter (whitespace, U+2502 box verticals, ASCII
 # pipes) before the "warning:" token.
@@ -2412,7 +2408,7 @@ class TFCClient(object):
     def workspace_resource_tag_conflicts(self, workspace_id, resource_global_id):
         """True only when the workspace carries a ``cmp:resource-id`` tag whose
         value is a DIFFERENT resource. An ABSENT tag is NOT a conflict: the
-        no-code create silently drops a tag-bindings relationship (U1), so the
+        no-code create silently drops a tag-bindings relationship, so the
         tag is applied best-effort afterward. Used by the no-code teardown's
         legacy ``cb-nc-<global_id>`` name fallback, where the name itself
         embeds the resource's global_id. (Contrast workspace_has_resource_tag,
@@ -2481,7 +2477,7 @@ class TFCClient(object):
         the run it auto-queues, and every later run on the workspace, as soon
         as its plan succeeds, and the engine polls such a run to its end
         without a plan-approval pause (see _drive_run). tag-bindings are NOT
-        sent -- the endpoint ignores them (U1) -- so the caller applies the
+        sent -- the endpoint ignores them -- so the caller applies the
         tag best-effort afterward. A 422 name collision adopts the existing
         workspace only when it carries THIS resource's ``cmp:resource-id`` tag
         (a retry after a crash between the create and the resource save); any

@@ -8,7 +8,7 @@ Creates a governed namespace for a team on an existing AKS cluster as an AKS [ma
 | Build | OHK-735mhtvh | AKS Namespace |
 | Teardown | OHK-wmdr2ef5 | Teardown AKS Namespace |
 | Discovery | OHK-tybit8su | Discover AKS Namespaces |
-| Options hook | HPA-qb0w86mi | Generate options for 'Expiration Date' (hook OHK-cfciy0fo) |
+| Display condition | OHK-plot9gy7 | Show If Resource Has Expiration Date |
 | Shared module | SHM-cozv547n | aks_namespace (uses SHM-ptvp0km4 azure_aks) |
 | Day-2 | RSA-7wdigcpr / OHK-jeighfcq | Request AKS Namespace Quota Change |
 | Day-2 | RSA-1amyol6t / OHK-cqkwd0mq | Manage AKS Namespace Access |
@@ -17,7 +17,7 @@ Creates a governed namespace for a team on an existing AKS cluster as an AKS [ma
 | Day-2 | RSA-rwaszep5 / OHK-4rucefwc | Manage AKS Namespace Pipeline Identity |
 | Day-2 | RSA-ah76u4qg / OHK-ljgoxser | Deploy Test Workload |
 
-Order form: AKS Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Policy (required), Additional CloudBolt Group, Team Entra Principals, Team Access Level, and an optional Expiration Date.
+Order form: AKS Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Policy (required), Additional CloudBolt Group, Team Entra Principals, and Team Access Level.
 
 ## Prerequisites
 - An AKS cluster created or discovered by the Azure Kubernetes Service blueprint ([BP-20q58q9z](../BP-20q58q9z/)), so the cluster is a Kubernetes Cluster resource with a Kubernetes container orchestrator and a per-cluster environment. The AKS Cluster dropdown lists the AKS clusters whose orchestrator backs an environment the ordering group can use. That environment is unconstrained, so every group sees the cluster, unless the appliance restricts new environments (Admin > Miscellaneous Settings), in which case no team sees the cluster until a platform team assigns groups to it.
@@ -31,7 +31,7 @@ Order form: AKS Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Polic
 ## Day-2 actions
 - **Request AKS Namespace Quota Change** moves the namespace to another size tier once the group's approvers accept it: the managed namespace's CPU and memory quota, CloudBolt's storage and pod quota, the tier label, and the environment quota.
 - **Manage AKS Namespace Access** grants or revokes a Microsoft Entra user, group, or service principal's access (Writer, Reader, or Admin), a CloudBolt group's entitlement to the namespace environment, or both. The owning group cannot be revoked.
-- **Extend AKS Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation.
+- **Extend AKS Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation. It is shown only on a namespace that has an expiration date.
 - **Manage AKS Namespace Pipeline Identity** gives a GitHub Actions workflow access to the namespace without stored credentials, or removes it; see Pipeline identities below.
 - **AKS Namespace Connection Details** returns the commands that connect kubectl to the namespace and who has access. The Azure AKS Cluster extension ([XUI-nr5iiu60](../../extensions/XUI-nr5iiu60/)) shows the same on a Connect tab.
 - **Deploy Test Workload** runs a two-pod unprivileged nginx Deployment and a ClusterIP Service named `cb-test-workload` in the namespace, so the Workloads tab has something to show, or removes them. The same action serves the EKS, AKS and GKE namespace and OpenShift project blueprints.
@@ -58,4 +58,4 @@ The pinned environment is named `<cluster> / <namespace>#<region>`, points at th
 - AKS blocks changes to a managed namespace through the Kubernetes API, so labels, annotations, quota, and network policy change only through these actions (or Azure). Teams may still add their own NetworkPolicies; an allow policy overrides a Deny all default.
 - Ingress Policy defaults to Allow same namespace; choose Allow all when an ingress controller in another namespace must reach the team's services. Egress defaults to Allow all.
 - The managed quota caps CPU and memory requests and limits; CloudBolt's `cloudbolt-landing-zone` ResourceQuota caps persistent volume claim storage and count and pods, and its LimitRange gives containers that set no requests or limits 100m/128Mi requests and 500m/512Mi limits. Namespace names must be 1-63 lowercase letters, digits, or hyphens; Kubernetes and AKS system namespaces are refused, and an existing namespace is never adopted by an order.
-- Expiration Date defaults to 7 days out and is mirrored to the namespace as the `cloudbolt.io/lease-expires` annotation. Nothing in this blueprint acts on it.
+- The blueprint sets no expiration date. If you add an Expiration Date parameter (`expiration_date`), the build mirrors it to the namespace as the `cloudbolt.io/lease-expires` annotation; nothing in this blueprint acts on it.

@@ -31,12 +31,10 @@ derived from it inside run() via env.resource_handler.cast(). The handler is
 never exposed on the order form. The Environment dropdown lists the Azure
 environments entitled to the ordering group plus any Unconstrained environments
 (no group entitlement at all), via Group.get_available_environments().
-See docs/agents/rbac-and-security.md.
 
 External API: Azure Resource Manager via the azure-mgmt-resource SDK,
 authenticated through CloudBolt's configure_arm_client wrapper. Operation shapes
-anchored to Microsoft's current docs (cited at each call site) per
-docs/agents/external-apis.md — not extrapolated from memory.
+anchored to Microsoft's current docs (cited at each call site).
 
 Returns a 3-tuple: (status, output_msg, error_msg)
   status: "SUCCESS" | "WARNING" | "FAILURE"

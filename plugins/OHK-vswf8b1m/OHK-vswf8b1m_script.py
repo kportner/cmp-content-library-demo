@@ -7,8 +7,7 @@ Generated). When the order form renders that field, CloudBolt calls
 including the selected `environment`. This plugin:
 
   - reads the selected Environment from kwargs (RBAC gate: the user only ever
-    picks an Environment, never a resource handler — see
-    docs/agents/rbac-and-security.md);
+    picks an Environment, never a resource handler);
   - casts the Environment to its Azure resource handler and lists the Network
     Security Groups in that subscription;
   - keeps only the NSGs in the region the Environment is bound to
@@ -19,8 +18,7 @@ including the selected `environment`. This plugin:
 
 External API: Azure Network Resource Provider via the azure-mgmt-network SDK,
 authenticated through CloudBolt's configure_arm_client wrapper. Operation shapes
-are anchored to Microsoft's current docs (cited at the call site) per
-docs/agents/external-apis.md — not extrapolated from memory.
+are anchored to Microsoft's current docs (cited at the call site).
 
 Entry point: get_options_list(field, **kwargs) -> list[(value, label)]
 """

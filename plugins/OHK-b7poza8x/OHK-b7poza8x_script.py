@@ -17,7 +17,7 @@ B-series sizes.
   https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler
 
 RBAC: the Azure handler comes from the environment recorded on the cluster
-resource and is never shown to the user (docs/agents/rbac-and-security.md).
+resource and is never shown to the user.
 """
 
 from common.methods import set_progress

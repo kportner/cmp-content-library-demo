@@ -580,7 +580,7 @@ def cluster_resources_for_group(group):
     no groups assigned is offered to everyone, and the cluster's owners
     narrow that on its Groups tab. Namespace environments also point at the
     orchestrator but are excluded, so holding one namespace on a cluster
-    grants nothing beyond it. See docs/agents/rbac-and-security.md.
+    grants nothing beyond it.
     """
     if group is None:
         return []

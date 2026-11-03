@@ -17,10 +17,9 @@ Creates a GKE Standard cluster in a GCP environment the ordering group can use. 
 | Day-2 action | RSA-wlihlt2z | Upgrade GKE Version (hook OHK-91bx99mg) |
 | Day-2 action | RSA-yrnl5j6j | Create GKE Namespace (hook OHK-cco2r73h, shared module SHM-kephq8iq) |
 | Day-2 action | RSA-gqwszlzf | Manage GKE Cluster Groups (hook OHK-m8iwylq8) |
-| Options hook | HPA-qb0w86mi | Generate options for 'Expiration Date' (hook OHK-cfciy0fo) |
 | UI extension | [XUI-8egdz3e9](../../extensions/XUI-8egdz3e9/) | Google GKE Cluster tabs (Cluster, Node pools, Workloads, Groups) |
 
-Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups, Expiration Date (optional).
+Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups (optional).
 
 ## Prerequisites
 - A GCP resource handler with at least one environment whose zone (`gcp_zone`) and machine type (`gcp_node_size`) options are imported. Region lists the regions of the environment's zones, Machine Type its x86 general-purpose and compute-optimized machine types (accelerator, memory-optimized, Arm, and shared-core types are left out). The order form lists environments, not handlers.
@@ -48,4 +47,3 @@ Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release
 - Teardown refuses while namespace landing zones remain on the cluster, naming them and their groups. It then deletes the cluster (GKE removes its node pools and nodes), the CloudBolt orchestrator and its environments, and the node pool sub-resources.
 - Discovery returns every GKE cluster in the projects of the GCP environments, matched by GKE's cluster ID, and the node pools of the clusters CloudBolt already tracks; new clusters land in the Unassigned group. It registers or refreshes each running cluster's orchestrator, recovers a resource whose build failed after GKE created the cluster, and leaves a cluster whose build is still running alone.
 - Discovery retires a cluster or node pool only on proof: the listing that should hold it succeeded without it and a direct GET answers 404 (a pool goes with its cluster). A project a handler cannot list, a location GKE could not list, or a job running on the resource leaves it unchanged. Keep `auto_historical_resources` off.
-- Expiration Date defaults to 7 days out. Nothing in this blueprint acts on it.

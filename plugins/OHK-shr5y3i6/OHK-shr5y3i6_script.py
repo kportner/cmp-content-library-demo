@@ -32,7 +32,7 @@ namespaces on the cluster at once; cluster owners change the list later on
 the cluster's Groups tab (Manage GKE Cluster Groups).
 
 RBAC: users pick an Environment from group.get_available_environments(); the
-GCP resource handler is never shown (docs/agents/rbac-and-security.md).
+GCP resource handler is never shown.
 """
 
 import re

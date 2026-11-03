@@ -16,7 +16,7 @@ and records the pool as a GKE Node Pool sub-resource of the cluster.
   https://cloud.google.com/kubernetes-engine/docs/how-to/spot-vms
 
 RBAC: the GCP handler comes from the environment recorded on the cluster
-resource and is never shown to the user (docs/agents/rbac-and-security.md).
+resource and is never shown to the user.
 """
 
 from common.methods import set_progress

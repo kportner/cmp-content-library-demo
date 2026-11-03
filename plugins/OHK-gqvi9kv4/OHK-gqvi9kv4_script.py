@@ -22,7 +22,7 @@ Action inputs (OHK-gqvi9kv4_metadata.json):
   parameters (TXT)     : optional JSON of param values for direct (non-scaffold) use
 
 RBAC: only env_id is exposed; the resource handler is cast inside run() and its
-id stored on the resource (cardinal rule 4). The stack name derives from the
+id stored on the resource. The stack name derives from the
 immutable resource global id and is stored BEFORE any Azure submission so every
 failure mode leaves a tracked, teardown-cleanable resource (R2/R7).
 
@@ -214,7 +214,7 @@ def run(job, **kwargs):
 
     _ensure_custom_fields()
 
-    # Quote/cast every templated input (cardinal rule 3).
+    # Quote/cast every templated input.
     env_id = int("{{ env_id }}")
     # Optional input: an unset value may render as "" or as a literal None.
     resource_group = "{{ resource_group }}".strip()

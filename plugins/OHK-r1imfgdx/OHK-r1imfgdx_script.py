@@ -119,7 +119,7 @@ def run(job, **kwargs):
     add_to_environment = "{{ add_to_environment }}"
     set_progress(f'add_to_environment: {add_to_environment}')
     
-    # Quote every templated input (cardinal rule 3).
+    # Quote every templated input.
     if not _truthy(add_to_environment):
         return ("SUCCESS",
                 "Resource group was not added to the environment's Resource Group "

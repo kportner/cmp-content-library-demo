@@ -15,7 +15,7 @@ extension. It has four parts:
 2. ``GKECluster`` -- one Standard cluster: read it, its server config and
    upgrade information, its node pools; create, resize, autoscale, upgrade,
    and delete node pools; upgrade the control plane; delete the cluster.
-   Every call cites the REST reference it follows (docs/agents/external-apis.md).
+   Every call cites the REST reference it follows.
 
 3. ``KubeClient`` -- the cluster's Kubernetes API over HTTPS, verified against
    the cluster's own CA (masterAuth.clusterCaCertificate) rather than the
@@ -808,8 +808,7 @@ def gcp_environments_for_group(group):
 
     ``Group.get_available_environments()`` returns the environments entitled
     to the group (and its ancestors) plus every unconstrained environment;
-    only those backed by a GCP resource handler are kept
-    (docs/agents/rbac-and-security.md).
+    only those backed by a GCP resource handler are kept.
     """
     if group is None:
         return []
@@ -913,8 +912,7 @@ def cluster_for_resource(resource):
 
     The handler comes from the environment the cluster was ordered into
     (``env_id``) or, for a discovered cluster, from ``gcp_rh_id``; project,
-    location, and name from the gke_* values. The handler stays server-side
-    (docs/agents/rbac-and-security.md).
+    location, and name from the gke_* values. The handler stays server-side.
     """
     values = resource.get_cf_values_as_dict()
     name = values.get(GKE_MARKER_FIELD)

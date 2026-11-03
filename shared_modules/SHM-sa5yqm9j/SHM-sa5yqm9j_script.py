@@ -11,7 +11,7 @@ plugins. It has two halves:
    settings; this client only builds the requests. It creates and manages
    the namespace, ResourceQuota, LimitRange, and NetworkPolicies that make
    up a namespace landing zone. Every call site cites the API reference it
-   follows (docs/agents/external-apis.md).
+   follows.
 
 2. CloudBolt-side helpers -- the size-tier catalog, the custom fields stored
    on each namespace Resource, the RBAC-gated list of clusters a group may
@@ -298,11 +298,7 @@ def to_date(value):
 
 
 def resource_expiration(resource):
-    """The Resource's CloudBolt expiration_date as a date, or None when unset.
-
-    The blueprint declares the standard ``expiration_date`` parameter
-    (destination Both), so CloudBolt stores it on the Resource at order time.
-    """
+    """The Resource's CloudBolt expiration_date as a date, or None when unset."""
     if resource is None:
         return None
     return to_date(resource.get_value_for_custom_field("expiration_date"))
@@ -604,7 +600,7 @@ def cluster_resources_for_group(group):
     is assigned.
     Namespace environments created by this blueprint also point at the
     orchestrator but are excluded, so holding one namespace on a cluster
-    grants nothing beyond it. See docs/agents/rbac-and-security.md.
+    grants nothing beyond it.
     """
     if group is None:
         return []
@@ -1123,8 +1119,7 @@ def cluster_aws(cluster):
     Same lookup as the AWS EKS blueprint's own day-2 plugins: the environment
     the cluster was ordered into (env_id), else the handler and region its
     build and discovery store (aws_rh_id, aws_region). The handler stays
-    server-side; users only ever pick environments
-    (docs/agents/rbac-and-security.md).
+    server-side; users only ever pick environments.
     """
     from resourcehandlers.aws.models import AWSHandler
 

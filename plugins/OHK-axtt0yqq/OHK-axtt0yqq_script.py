@@ -10,15 +10,12 @@ auto-queues adopted and followed until HCP has applied it -- no plan-approval
 pause. All TFC REST access goes through the tfc_api shared module
 (shared_modules/SHM-jlguerjr) -- no vendor API call is made directly here.
 
-This is the sibling of the VCS-based "HCP Terraform VM" build plugin
-(OHK-pvo05e24). It shares that blueprint's "form is the manifest; terraform
-validates" model verbatim: the static custom form's Dynamic Panel collects the
-module's input variables (field names == the module's variable names), funneled
-into ONE generic `parameters` input; whatever the panel submits is written to
-the workspace and terraform is the authority on what is declared/required. The
-ONLY material difference from OHK-pvo05e24 is the workspace-creation API path
-(no-code create + auto-queued-run adoption instead of VCS create + config-
-version wait).
+The form is the manifest and terraform validates: the static custom form's
+Dynamic Panel collects the module's input variables (field names == the
+module's variable names), funneled into ONE generic `parameters` input;
+whatever the panel submits is written to the workspace and terraform is the
+authority on what is declared/required. The workspace is created through the
+no-code API and the run HCP auto-queues on create is adopted.
 
 Pinned per blueprint as BLUEPRINT PARAMETERS (destination Resource, exactly
 one option each; see blueprints/BP-00meiwwz/README.md, Setup step 4). CloudBolt treats a
@@ -39,7 +36,7 @@ Order-collected:
                          auto-queued run already targets them; they override
                          the same keys from the project's non-priority
                          credentials variable set). The handler is never
-                         exposed (cardinal rule 4).
+                         exposed.
   - parameters (TXT) : JSON object of the module's variable name/value pairs,
                        funneled from the form's Dynamic Panel. The reserved
                        '_sensitive' key (a hidden form field listing variable
@@ -342,7 +339,7 @@ def run(job, **kwargs):
     set_progress("Starting HCP Terraform No-Code Module provisioning...")
     logger.info("HCP Terraform No-Code build plugin started for job %s", job.id)
 
-    # Cardinal rule 3: every templated input quoted. The funnel is triple-quoted
+    # Every templated input is quoted. The funnel is triple-quoted
     # so a rendered Python-repr / JSON blob survives intact for
     # parse_params_payload.
     params_json = """{{ parameters }}"""
@@ -388,7 +385,7 @@ def run(job, **kwargs):
     tfc_project = coordinates["tfc_project"]
     tfc_nocode_module_id = coordinates["tfc_nocode_module_id"]
 
-    # ---- Re-check entitlement server-side (cardinal rule 4) ---------------
+    # ---- Re-check entitlement server-side ---------------
     env = entitled_environment(resource.group, env_id)
     if env is None:
         return (
@@ -571,9 +568,9 @@ def run(job, **kwargs):
         adopted_run_id = None
 
         if created:
-            # Fresh create: HCP auto-queues the run (U1). Adopt it. Its plan
+            # Fresh create: HCP auto-queues the run. Adopt it. Its plan
             # reflects the vars sent in the create payload.
-            # U3 LIVE-VERIFY: confirm the auto-queued run plans against the
+            # LIVE-VERIFY: confirm the auto-queued run plans against the
             # submitted variables (vars-in-create honored, like the docs say
             # and unlike tag-bindings). If not, the fallback branch below
             # (upsert + fresh run) is the correct path to switch to.

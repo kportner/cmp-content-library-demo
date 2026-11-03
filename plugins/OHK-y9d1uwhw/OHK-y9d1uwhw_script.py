@@ -7,9 +7,8 @@ destroy run against the deployment's dedicated workspace, then deletes the
 workspace via the SAFE-delete endpoint only -- never force-delete. All TFC REST
 access goes through the tfc_api shared module (shared_modules/SHM-jlguerjr).
 
-Sibling of the VCS teardown (OHK-2b9qu490); the workspace is a normal TFC
-workspace once created, so the destroy + safe-delete machinery is identical.
-Two no-code-specific deltas:
+The workspace is a normal TFC workspace once created, so it is torn down with
+the standard destroy + safe-delete flow, with two no-code-specific deltas:
 
   1. Attribution is RESOURCE-LEVEL, not run-message-based. The run HCP
      auto-queues on a no-code create carries a TFC-authored message
@@ -18,12 +17,12 @@ Two no-code-specific deltas:
      fails fast if ANY live (RUNNING/PAUSED) CloudBolt job outside this
      teardown's own job tree (the Delete Resource parent and its children)
      is attached to the resource -- that is the authoritative "a
-     provision/day-2 is mid-flight, do not tear down under it" signal (plan
-     R9). If no live job owns the resource, every non-final run is an orphan
+     provision/day-2 is mid-flight, do not tear down under it" signal.
+     If no live job owns the resource, every non-final run is an orphan
      (e.g. a jobengine restart killed a paused approval) and is discarded so
      it cannot block the destroy run.
 
-  2. Missing-workspace-ID fallback (plan R9): a crash between the no-code
+  2. Missing-workspace-ID fallback: a crash between the no-code
      create and the resource save can leave a workspace with no stored
      tfc_workspace_id. Before returning the "nothing to clean" WARNING, this
      plugin looks the workspace up by name -- the stored tfc_workspace_name,

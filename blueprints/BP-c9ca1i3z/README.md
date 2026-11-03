@@ -8,7 +8,7 @@ Creates a governed namespace for a team on an existing GKE cluster: a ResourceQu
 | Build | OHK-32pzj98f | GKE Namespace |
 | Teardown | OHK-jm8j1513 | Teardown GKE Namespace |
 | Discovery | OHK-ml7ee42y | Discover GKE Namespaces |
-| Options hook | HPA-qb0w86mi | Generate options for 'Expiration Date' (hook OHK-cfciy0fo) |
+| Display condition | OHK-plot9gy7 | Show If Resource Has Expiration Date |
 | Shared module | SHM-kephq8iq | gke_namespace (uses SHM-4yw92b8x gcp_gke) |
 | Day-2 | RSA-x1658l9r / OHK-xg47m1x2 | Request GKE Namespace Quota Change |
 | Day-2 | RSA-mucwia5b / OHK-vdhjpyg2 | Manage GKE Namespace Access |
@@ -17,7 +17,7 @@ Creates a governed namespace for a team on an existing GKE cluster: a ResourceQu
 | Day-2 | RSA-0k2xcobm / OHK-l3j30r89 | Manage GKE Namespace Pipeline Identity |
 | Day-2 | RSA-ah76u4qg / OHK-ljgoxser | Deploy Test Workload |
 
-Order form: GKE Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Policy (required), Additional CloudBolt Group, Team Google Principals, Team Access Level, and an optional Expiration Date.
+Order form: GKE Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Policy (required), Additional CloudBolt Group, Team Google Principals, and Team Access Level.
 
 ## Prerequisites
 - A GKE cluster created or discovered by the Google Kubernetes Engine blueprint ([BP-g8g8aecx](../BP-g8g8aecx/)), so the cluster is a Kubernetes Cluster resource with a Kubernetes container orchestrator and a per-cluster environment. The GKE Cluster dropdown lists the GKE clusters whose per-cluster environment the ordering group can use: the groups chosen on the cluster's Groups tab, or every group when none are chosen. On an appliance that restricts new environments (Admin > Miscellaneous Settings), no team sees a cluster until its owners choose groups.
@@ -31,7 +31,7 @@ Order form: GKE Cluster, Namespace Name, Size Tier, Ingress Policy, Egress Polic
 ## Day-2 actions
 - **Request GKE Namespace Quota Change** moves the namespace to another size tier once the group's approvers accept it: the ResourceQuota, the tier label, and the environment quota.
 - **Manage GKE Namespace Access** grants or revokes a Google account, Google Group, or Google service account's access (Edit, View, or Admin), a CloudBolt group's entitlement to the namespace environment, or both. The owning group cannot be revoked.
-- **Extend GKE Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation.
+- **Extend GKE Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation. It is shown only on a namespace that has an expiration date.
 - **Manage GKE Namespace Pipeline Identity** gives a GitHub Actions workflow access to the namespace without a stored key, or removes it; see Pipeline identities below.
 - **GKE Namespace Connection Details** returns the commands and kubeconfig that connect kubectl to the namespace and who has access. The Google GKE Cluster extension ([XUI-8egdz3e9](../../extensions/XUI-8egdz3e9/)) shows the same on a Connect tab.
 - **Deploy Test Workload** runs a two-pod unprivileged nginx Deployment and a ClusterIP Service named `cb-test-workload` in the namespace, so the Workloads tab has something to show, or removes them. The same action serves the EKS, AKS and GKE namespace and OpenShift project blueprints.
@@ -58,4 +58,4 @@ The pinned environment is named `<cluster> / <namespace>#<location>`, points at 
 - Each namespace resource is a sub-resource of its Kubernetes Cluster resource while staying owned by the ordering group, so the cluster's Workloads tab lists it and the cluster's teardown refuses while any namespace remains. Discovery adopts every namespace labelled `cloudbolt.io/landing-zone=true` on the GKE clusters CloudBolt tracks, with the same parent link, owned by the group in its `cloudbolt.io/group-id` annotation (else Unassigned). It retires a namespace only on proof: its cluster was listed without it and a GET answers 404, or GKE reports the cluster itself gone. Create GKE Namespace files the record in PROV until the namespace exists, so discovery never acts on it mid-build.
 - Ingress Policy defaults to Allow same namespace (pods in the namespace and in kube-system); choose Allow all when a load balancer or an ingress controller in another namespace must reach the team's pods. Egress defaults to Allow all. Allow same namespace and Deny all egress still allow DNS lookups to kube-dns.
 - The ResourceQuota `cloudbolt-landing-zone` caps CPU and memory requests and limits, persistent volume claim storage and count, and pods; the LimitRange gives containers that set no requests or limits 100m/128Mi requests and 500m/512Mi limits. Namespace names must be 1-63 lowercase letters, digits, or hyphens; Kubernetes and GKE system namespaces (`kube-`, `gke-`, `gmp-`, and others) are refused, and an existing namespace is never adopted by an order.
-- Expiration Date defaults to 7 days out and is mirrored to the namespace as the `cloudbolt.io/lease-expires` annotation. Nothing in this blueprint acts on it.
+- The blueprint sets no expiration date. If you add an Expiration Date parameter (`expiration_date`), the build mirrors it to the namespace as the `cloudbolt.io/lease-expires` annotation; nothing in this blueprint acts on it.

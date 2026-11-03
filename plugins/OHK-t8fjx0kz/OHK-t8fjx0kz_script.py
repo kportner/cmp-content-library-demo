@@ -24,7 +24,7 @@ exactly this VM. Docs:
 External API: Azure Compute + Network Resource Providers via azure-mgmt-compute
 and azure-mgmt-network, authenticated through CloudBolt's configure_arm_client
 wrapper. Operation shapes anchored to Microsoft's current docs (cited at each
-call site) per docs/agents/external-apis.md — not extrapolated from memory.
+call site).
 
 Entry point: run(job, *args, **kwargs) -> (status, output_msg, error_msg)
 """
@@ -90,7 +90,6 @@ def _parse_nic_coords(nic_id):
 
     Format: /subscriptions/{sub}/resourceGroups/{rg}/providers/
             Microsoft.Network/networkInterfaces/{nic}
-    Index layout per docs/agents/common-patterns.md (Parsing Azure Resource IDs).
     """
     parts = nic_id.split("/")
     return parts[4], parts[8]

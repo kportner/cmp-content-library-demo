@@ -6,7 +6,7 @@ and returns one dict per group for CloudBolt to create/update Resources under
 the "Azure Resource Group" blueprint.
 
 RBAC: discovery enumerates every handler; CloudBolt filters the returned
-resources by each user's Environment access. See docs/agents/rbac-and-security.md.
+resources by each user's Environment access.
 
 Discovery contract:
   - Every dict MUST include a "name" key.
@@ -20,7 +20,7 @@ External API: Azure Resource Manager via azure-mgmt-resource for the groups
 themselves; management locks are read over REST (api-version 2016-09-01)
 through shared_modules/azure_management_locks, because the locks SDK client is
 not installed on CloudBolt appliances. Operation shapes anchored to Microsoft's
-current docs (cited at the call site) per docs/agents/external-apis.md.
+current docs (cited at the call site).
 
 Entry point: discover_resources(**kwargs) -> list[dict]
 """

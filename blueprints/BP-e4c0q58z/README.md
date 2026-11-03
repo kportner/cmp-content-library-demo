@@ -8,7 +8,7 @@ Creates a governed namespace for a team on an existing EKS cluster: a namespace 
 | Build | OHK-u9jm7p8h | AWS EKS Namespace |
 | Teardown | OHK-bnano0nc | Teardown AWS EKS Namespace |
 | Discovery | OHK-ow9x0amc | Discover AWS EKS Namespaces |
-| Options hook | HPA-qb0w86mi | Generate options for 'Expiration Date' (hook OHK-cfciy0fo) |
+| Display condition | OHK-plot9gy7 | Show If Resource Has Expiration Date |
 | Shared module | SHM-sa5yqm9j | eks_namespace |
 | Day-2 | RSA-mwegogck / OHK-arour20h | Request Namespace Quota Change |
 | Day-2 | RSA-mr1clc5e / OHK-3902mdky | Manage Namespace Access |
@@ -17,7 +17,7 @@ Creates a governed namespace for a team on an existing EKS cluster: a namespace 
 | Day-2 | RSA-l59xsi54 / OHK-h9moajbi | Manage Pipeline Identity |
 | Day-2 | RSA-ah76u4qg / OHK-ljgoxser | Deploy Test Workload |
 
-Order form: EKS Cluster, Namespace Name, Size Tier (required), Additional CloudBolt Group, Allow Ingress From Other Namespaces, Team IAM Principals, Team Access Level, and an optional Expiration Date.
+Order form: EKS Cluster, Namespace Name, Size Tier (required), Additional CloudBolt Group, Allow Ingress From Other Namespaces, Team IAM Principals, and Team Access Level.
 
 ## Prerequisites
 - An EKS cluster created or discovered by the AWS EKS blueprint ([BP-r5apcf7e](../BP-r5apcf7e/)), so the cluster is a Kubernetes Cluster resource with a Kubernetes container orchestrator and a per-cluster environment. The EKS Cluster dropdown lists the clusters whose orchestrator backs an environment the ordering group can use. The per-cluster environment is unconstrained, so every group sees the cluster, unless the appliance restricts new environments (Admin > Miscellaneous Settings), in which case it belongs to the Unassigned group and no team sees the cluster until groups are assigned to that environment. Choose the groups when ordering the cluster (Entitled CloudBolt groups) or change them with the cluster's Manage AWS EKS Cluster Groups action (the Groups tab's buttons), which needs no environment admin rights.
@@ -32,7 +32,7 @@ Order form: EKS Cluster, Namespace Name, Size Tier (required), Additional CloudB
 ## Day-2 actions
 - **Request Namespace Quota Change** moves the namespace to another size tier once the group's approvers accept it, then updates the ResourceQuota, the tier label, and the environment quota. The job log shows usage at the time of the change; a quota below current usage blocks new pods but stops nothing that runs.
 - **Manage Namespace Access** grants or revokes an IAM role or user's kubectl access (Edit, View, or Admin), a CloudBolt group's entitlement to the namespace environment, or both. The owning group cannot be revoked.
-- **Extend Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation.
+- **Extend Namespace Expiration** adds days to the expiration date and the `cloudbolt.io/lease-expires` annotation. It is shown only on a namespace that has an expiration date.
 - **Manage Pipeline Identity** gives a GitHub Actions workflow kubectl access to the namespace without stored credentials, or removes it; see Pipeline identities below.
 - **Namespace Connection Details** returns the commands that connect kubectl to the namespace and who has IAM access. The AWS EKS Cluster extension ([XUI-8a1jocmr](../../extensions/XUI-8a1jocmr/)) shows the same on a Connect tab, with a kubeconfig to copy or download.
 - **Deploy Test Workload** runs a two-pod unprivileged nginx Deployment and a ClusterIP Service named `cb-test-workload` in the namespace, so the Workloads tab has something to show, or removes them. The same action serves the EKS, AKS and GKE namespace and OpenShift project blueprints.
@@ -79,8 +79,8 @@ The pinned environment is named `<cluster> / <namespace>#<region>`, points at th
 - The ResourceQuota caps CPU and memory requests and limits, persistent volume claim storage and count, and pod count; the LimitRange gives containers that set no requests or limits 100m/128Mi requests and 500m/512Mi limits, which a quota requires. Both are enforced by the cluster's API server.
 - Leave Allow Ingress From Other Namespaces unchecked to isolate the namespace: ingress is denied except from pods in the same namespace and in `kube-system`. Load balancers in IP target mode and other namespaces need their own allow policies.
 - The environment quota mirror is informational for container orders, which CloudBolt does not count against server quotas.
-- Expiration Date defaults to 7 days out and is mirrored to the namespace as the `cloudbolt.io/lease-expires` annotation; Extend Namespace Expiration moves both. Nothing in this blueprint acts on it.
+- The blueprint sets no expiration date. If you add an Expiration Date parameter (`expiration_date`), the build mirrors it to the namespace as the `cloudbolt.io/lease-expires` annotation and Extend Namespace Expiration moves both; nothing in this blueprint acts on it.
 - Teardown removes the CloudBolt environment first, then takes the namespace out of every principal's access policies (so a later namespace with the same name does not inherit that access), deletes the pipeline roles, deletes the namespace and everything in it, waits for it to terminate, and drops the orchestrator's namespace record. An already-deleted namespace returns WARNING, as does access cleanup that AWS refuses.
 - Discovery imports only namespaces labeled `cloudbolt.io/landing-zone=true` across every EKS cluster's orchestrator; plain namespaces are ignored. It links an imported namespace to its environment when one exists but does not create environments. It retires a namespace only when its cluster's landing zones were listed without it and a GET of the namespace returns 404, or when DescribeCluster says the cluster itself is gone. Namespaces on a cluster it cannot list (no orchestrator, unreachable, or the cluster not Active) are otherwise left as they are, as is any namespace with a job still running on it. `auto_historical_resources` stays false.
 - `any_group_can_deploy` is true, so every group can order this blueprint; the EKS Cluster dropdown is what limits where a group can order a namespace. Namespace environments do not count toward that gate: holding one namespace on a cluster does not let a group order more there.
-- Platform admins can also create a namespace from the cluster resource with the AWS EKS blueprint's Create AWS EKS Namespace action, choosing the owning group; the result is a resource of this blueprint, identical to an ordered one except that it has no expiration date.
+- Platform admins can also create a namespace from the cluster resource with the AWS EKS blueprint's Create AWS EKS Namespace action, choosing the owning group; the result is a resource of this blueprint, identical to an ordered one.

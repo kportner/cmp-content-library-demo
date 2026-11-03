@@ -9,7 +9,7 @@ discovery, and day-2 plugins. It has two halves:
    handler (``resourcehandlers.ovirt.models.OVirtHandler``). It creates and
    manages the namespace, ResourceQuota, LimitRange, NetworkPolicies, and
    RoleBindings that make up a landing zone. Every call site cites the vendor
-   API reference it follows (docs/agents/external-apis.md).
+   API reference it follows.
 
 2. CloudBolt-side helpers -- create an Environment pinned to the namespace
    (the OpenShift Virtualization handler scopes each Environment to one
@@ -274,12 +274,7 @@ def to_date(value):
 
 
 def resource_expiration(resource):
-    """The Resource's CloudBolt expiration_date as a date, or None when unset.
-
-    The blueprint declares the standard ``expiration_date`` parameter
-    (destination Both), so CloudBolt stores it on the Resource at order time
-    and its normal expiration handling applies.
-    """
+    """The Resource's CloudBolt expiration_date as a date, or None when unset."""
     if resource is None:
         return None
     return to_date(resource.get_value_for_custom_field("expiration_date"))

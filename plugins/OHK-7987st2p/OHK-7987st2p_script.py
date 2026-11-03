@@ -43,7 +43,6 @@ def generate_options_for_env_id(server=None, **kwargs):
     explicitly entitled to the requesting group (and its ancestors) PLUS any
     unconstrained environments (no groups assigned). Users must be able to
     order into both, so never filter Environment by group__in alone.
-    See docs/agents/rbac-and-security.md.
     """
     group = _resolve_group(kwargs.get("group"))
     if not group:

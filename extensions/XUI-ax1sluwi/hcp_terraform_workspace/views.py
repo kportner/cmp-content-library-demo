@@ -2,8 +2,8 @@
 HCP Terraform Workspace XUI
 
 Adds two tabs to CloudBolt resources provisioned by the HCP Terraform
-blueprints (HCP Terraform VM, BP-b0qm83lh; HCP Terraform No-Code Module,
-BP-00meiwwz) -- any resource carrying a tfc_workspace_id custom field:
+No-Code Module blueprint (BP-00meiwwz) -- any resource carrying a
+tfc_workspace_id custom field:
 
 - Terraform: workspace summary (lock, Terraform version, execution mode,
   VCS repo/branch or no-code module name and version, drift assessment, cost

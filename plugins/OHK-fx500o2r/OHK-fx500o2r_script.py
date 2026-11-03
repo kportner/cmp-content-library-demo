@@ -54,7 +54,7 @@ this plugin the caller's UserProfile as ``profile``. The IWH endpoint performs
 NO RBAC of its own (any authenticated user may call it), so this plugin does:
 the caller must be a member of the group it names (or a cb_admin), and every
 env source re-checks that the group is entitled to the environment through
-group.get_available_environments() (AGENTS.md cardinal rule 4).
+group.get_available_environments().
 
 Runtime contract (CloudBolt dispatches inbound_web_hook_<method>): the plugin
 receives ``parameters`` (request.GET for GET), ``profile``, ``files``, ``job``

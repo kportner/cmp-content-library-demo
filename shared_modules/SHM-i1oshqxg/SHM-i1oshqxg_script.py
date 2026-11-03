@@ -92,7 +92,7 @@ def resource_group_of(resource_id):
     """Extract the resource group from an Azure resource ID, or None if it has none.
 
     IDs look like /subscriptions/{sub}/resourceGroups/{rg}/providers/...; the
-    group is segment 4. See docs/agents/common-patterns.md (Parsing Azure Resource IDs).
+    group is segment 4.
     """
     parts = (resource_id or "").split("/")
     if len(parts) > 4 and parts[3].lower() == "resourcegroups":
