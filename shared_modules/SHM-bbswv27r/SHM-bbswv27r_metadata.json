@@ -2,6 +2,7 @@
     "description": "Bicep compiler bootstrap, parameter validation, deployment-stack client, and what-if approval engine.",
     "id": "SHM-bbswv27r",
     "label": "Bicep Engine",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "bicep_engine",
     "name": "bicep_engine",
