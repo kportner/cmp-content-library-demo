@@ -1,6 +1,7 @@
 {
     "description": "Shows an Extend Expiration action only on a resource that has an expiration date.",
     "id": "OHK-plot9gy7",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Show If Resource Has Expiration Date",
     "resource_technologies": [],

@@ -45,16 +45,17 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-sa5yqm9j",
-            "shared_modules/SHM-cozv547n",
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-kephq8iq",
             "shared_modules/SHM-4yw92b8x",
-            "shared_modules/SHM-qmiweowv"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-kephq8iq",
+            "shared_modules/SHM-ptvp0km4",
+            "shared_modules/SHM-qmiweowv",
+            "shared_modules/SHM-sa5yqm9j"
         ]
     },
     "description": "Deploys or removes a small nginx Deployment and Service in an EKS, AKS or GKE namespace or an OpenShift project so its Workloads tab has something to show.",
     "id": "OHK-ljgoxser",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Deploy Test Workload",
     "resource_technologies": [],

@@ -6,6 +6,7 @@
     },
     "description": "Discovers landing-zone projects across all OpenShift Virtualization resource handlers.",
     "id": "OHK-e7albpni",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Discover OpenShift Project Landing Zones",
     "resource_technologies": [],
