@@ -2,6 +2,7 @@
     "description": "Kubernetes API client on the EKS cluster's orchestrator, size-tier catalog, and cluster lookups for the AWS EKS Namespace blueprint.",
     "id": "SHM-sa5yqm9j",
     "label": "EKS Namespace",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "eks_namespace",
     "name": "eks_namespace",

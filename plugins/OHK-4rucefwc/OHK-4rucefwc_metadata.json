@@ -105,13 +105,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-cozv547n"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-ptvp0km4"
         ]
     },
     "description": "Creates or deletes a user-assigned managed identity that a GitHub Actions workflow signs in as through OIDC, with kubectl access to an AKS namespace through namespace-scoped Azure RBAC roles.",
     "id": "OHK-4rucefwc",
-    "last_updated": "2026-10-19",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Manage AKS Namespace Pipeline Identity",
     "resource_technologies": [],

@@ -1,6 +1,7 @@
 {
     "description": "Lists the Azure resources in the resource group and records the count on the resource.",
     "id": "OHK-iy92hhvh",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "List Resources in Group",
     "resource_technologies": [],

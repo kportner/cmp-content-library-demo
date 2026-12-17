@@ -1,12 +1,13 @@
 {
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-r0oq14r7",
-            "shared_modules/SHM-jlguerjr"
+            "shared_modules/SHM-jlguerjr",
+            "shared_modules/SHM-r0oq14r7"
         ]
     },
     "description": "Generates the dropdown choices an admin pins a no-code blueprint's HCP Terraform connection, organization, project and module from, each list narrowed by the pins before it.",
     "id": "OHK-529jjzli",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Generate options for HCP Terraform coordinates",
     "resource_technologies": [],

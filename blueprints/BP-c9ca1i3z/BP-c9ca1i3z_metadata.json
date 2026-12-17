@@ -14,7 +14,6 @@
             "execute_in_parallel": false,
             "id": "BDI-2hm1i5gq",
             "name": "GKE Namespace",
-            "parameter_defaults": [],
             "rate": null,
             "run_on_scale_up": true,
             "show_on_order_form": true,
@@ -57,8 +56,15 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-10-21",
+    "last_updated": "2026-12-17",
     "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-ah76u4qg"
+            },
+            "enabled": true,
+            "label": "Deploy Test Workload"
+        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-x1658l9r"
@@ -93,13 +99,6 @@
             },
             "enabled": true,
             "label": "Manage GKE Namespace Pipeline Identity"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-ah76u4qg"
-            },
-            "enabled": true,
-            "label": "Deploy Test Workload"
         }
     ],
     "metadata_version": "2026.1.0",

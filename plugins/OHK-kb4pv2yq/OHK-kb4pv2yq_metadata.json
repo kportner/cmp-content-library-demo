@@ -8,7 +8,7 @@
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-yoo5xq5c",
+            "id": "CF-8j6sc4zt",
             "label": "Egress Policy",
             "name": "aks_ns_egress_policy",
             "placeholder": null,
@@ -27,7 +27,7 @@
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-ke873p37",
+            "id": "CF-ri3vhe3k",
             "label": "Ingress Policy",
             "name": "aks_ns_ingress_policy",
             "placeholder": null,
@@ -46,7 +46,7 @@
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-evquiyfk",
+            "id": "CF-y371180c",
             "label": "Namespace Name",
             "name": "aks_ns_name",
             "placeholder": "payments-dev",
@@ -84,7 +84,7 @@
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-7cwgjwxi",
+            "id": "CF-q865xhtg",
             "label": "Size Tier",
             "name": "aks_ns_size_tier",
             "placeholder": null,
@@ -105,13 +105,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-cozv547n"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-ptvp0km4"
         ]
     },
     "description": "Creates a namespace landing zone on this AKS cluster for a chosen CloudBolt group, filed as an AKS Namespace resource with the same quota, policies, and pinned environment as an ordered one.",
     "id": "OHK-kb4pv2yq",
-    "last_updated": "2026-10-19",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Create AKS Namespace",
     "resource_technologies": [],

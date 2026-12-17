@@ -1,7 +1,13 @@
 {
+    "dependencies": {
+        "sharedModules": [
+            "shared_modules/SHM-ptvp0km4"
+        ]
+    },
     "description": "Managed-namespace landing zones, Azure RBAC namespace access, connection details, and GitHub pipeline identities for the AKS Namespace blueprint.",
     "id": "SHM-cozv547n",
     "label": "AKS Namespace",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "aks_namespace",
     "name": "aks_namespace",
