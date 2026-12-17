@@ -1,6 +1,4 @@
 {
-    "action_inputs": [],
-    "action_inputs_sequence": [],
     "dependencies": {
         "sharedModules": [
             "shared_modules/SHM-sa5yqm9j"
@@ -8,6 +6,7 @@
     },
     "description": "Deletes the EKS namespace and everything in it, waits for it to terminate, then removes the pinned CloudBolt environment.",
     "id": "OHK-bnano0nc",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Teardown AWS EKS Namespace",
     "resource_technologies": [],

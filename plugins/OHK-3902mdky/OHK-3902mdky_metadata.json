@@ -90,6 +90,7 @@
     },
     "description": "Grants or revokes kubectl access to an EKS namespace for an IAM role or user through a namespace-scoped EKS access entry, and a CloudBolt group's entitlement to its environment.",
     "id": "OHK-3902mdky",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Manage AWS EKS Namespace Access",
     "resource_technologies": [],

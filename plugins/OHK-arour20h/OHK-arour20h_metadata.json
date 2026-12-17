@@ -50,6 +50,7 @@
     },
     "description": "Moves an EKS namespace landing zone to a different size tier after approval and mirrors the new quota into its environment.",
     "id": "OHK-arour20h",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Request AWS EKS Namespace Quota Change",
     "resource_technologies": [],
