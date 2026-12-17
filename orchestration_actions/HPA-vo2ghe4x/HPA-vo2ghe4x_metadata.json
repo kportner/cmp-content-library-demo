@@ -8,7 +8,7 @@
     "enabled": false,
     "hook_point": "Post-Provision",
     "id": "HPA-vo2ghe4x",
-    "last_updated": null,
+    "last_updated": "2026-12-17",
     "name": "Azure NSG - Attach VM to NSG",
     "run_on_statuses": "",
     "run_seq": 1
