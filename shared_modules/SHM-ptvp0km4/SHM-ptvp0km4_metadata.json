@@ -2,6 +2,7 @@
     "description": "ARM client, cluster and node pool operations, orchestrator registration, and role-assignment helpers for Azure Kubernetes Service content.",
     "id": "SHM-ptvp0km4",
     "label": "Azure AKS",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "azure_aks",
     "name": "azure_aks",
