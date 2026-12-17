@@ -25,13 +25,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-cozv547n"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-ptvp0km4"
         ]
     },
     "description": "Extends an AKS namespace landing zone's expiration date on the resource and the managed namespace annotation.",
     "id": "OHK-t1r0y1yd",
-    "last_updated": "2026-10-19",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Extend AKS Namespace Expiration",
     "resource_technologies": [],
