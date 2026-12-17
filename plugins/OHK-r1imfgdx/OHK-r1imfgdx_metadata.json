@@ -25,6 +25,7 @@
     ],
     "description": "Adds the created resource group as a resource_group_arm option on the provisioning environment.",
     "id": "OHK-r1imfgdx",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Add Resource Group to Environment",
     "resource_technologies": [],
