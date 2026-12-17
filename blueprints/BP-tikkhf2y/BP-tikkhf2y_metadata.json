@@ -49,8 +49,15 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-09-09",
+    "last_updated": "2026-12-17",
     "management_actions": [
+        {
+            "dependencies": {
+                "resource_action": "resource_actions/RSA-ah76u4qg"
+            },
+            "enabled": true,
+            "label": "Deploy Test Workload"
+        },
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-yj1c4b5s"
@@ -71,13 +78,6 @@
             },
             "enabled": true,
             "label": "Extend Expiration"
-        },
-        {
-            "dependencies": {
-                "resource_action": "resource_actions/RSA-ah76u4qg"
-            },
-            "enabled": true,
-            "label": "Deploy Test Workload"
         }
     ],
     "metadata_version": "2026.1.0",
@@ -85,6 +85,8 @@
     "parameters": [],
     "resource_name_template": null,
     "resource_type": {
+        "categories": [],
+        "description": null,
         "icon": "fas fa-project-diagram",
         "id": "RT-oa1rb75s",
         "internal_only": false,

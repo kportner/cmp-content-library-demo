@@ -52,6 +52,7 @@
     },
     "description": "Provisions infrastructure from a pinned HCP Terraform no-code module into a chosen CloudBolt environment's Azure subscription through a workspace that HCP Terraform auto-applies.",
     "id": "OHK-axtt0yqq",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "HCP Terraform No-Code Module",
     "resource_technologies": [],

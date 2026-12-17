@@ -41,6 +41,7 @@
     ],
     "description": "Updates one EKS add-on to a newer version published for the cluster's Kubernetes version and waits for AWS to finish.",
     "id": "OHK-f0775rga",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Update AWS EKS Add-on",
     "resource_technologies": [],

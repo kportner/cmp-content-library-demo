@@ -1,6 +1,7 @@
 {
     "description": "Discovers Azure network security groups across all Azure resource handlers.",
     "id": "OHK-kdne1t5s",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Azure Network Security Group Sync",
     "resource_technologies": [

@@ -1,6 +1,7 @@
 {
     "description": "Removes the deleted resource group's resource_group_arm option from environments on the same subscription.",
     "id": "OHK-vm5p34w3",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Remove Resource Group from Environments",
     "resource_technologies": [],

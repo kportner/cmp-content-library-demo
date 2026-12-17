@@ -2,6 +2,7 @@
     "description": "OpenShift REST client, size-tier catalog, and environment helpers for the landing-zone blueprint.",
     "id": "SHM-qmiweowv",
     "label": "OpenShift Landing Zone",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "openshift_landing_zone",
     "name": "openshift_landing_zone",

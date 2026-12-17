@@ -6,6 +6,7 @@
     },
     "description": "Discovers Azure resource groups across all Azure resource handlers, including tags and lock state.",
     "id": "OHK-e5a4m2bm",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Discover Azure Resource Groups",
     "resource_technologies": [],

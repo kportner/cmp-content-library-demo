@@ -30,6 +30,7 @@
     },
     "description": "Extends a landing-zone project's expiration date on the resource and the namespace annotation.",
     "id": "OHK-3w9nejn3",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Extend Expiration",
     "resource_technologies": [],

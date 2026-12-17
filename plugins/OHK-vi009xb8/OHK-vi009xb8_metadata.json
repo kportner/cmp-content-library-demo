@@ -1,15 +1,13 @@
 {
-    "action_inputs": [],
-    "action_inputs_sequence": [],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-cozv547n"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-ptvp0km4"
         ]
     },
     "description": "Shows the commands and kubeconfig that connect kubectl to an AKS namespace, its network policy, and which Microsoft Entra principals have access to it.",
     "id": "OHK-vi009xb8",
-    "last_updated": "2026-10-19",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "AKS Namespace Connection Details",
     "resource_technologies": [],

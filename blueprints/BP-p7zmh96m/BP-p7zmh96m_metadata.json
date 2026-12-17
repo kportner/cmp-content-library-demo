@@ -20,17 +20,17 @@
             "parameter_defaults": [
                 {
                     "label": "Ref",
-                    "name": "ref_a363",
+                    "name": "ref_a290",
                     "value": "master"
                 },
                 {
                     "label": "Repository",
-                    "name": "repo_a363",
+                    "name": "repo_a290",
                     "value": "Azure/azure-quickstart-templates"
                 },
                 {
                     "label": "Template Path",
-                    "name": "template_path_a363",
+                    "name": "template_path_a290",
                     "value": "subscription-deployments/create-rg/main.bicep"
                 }
             ],
@@ -65,7 +65,7 @@
     "id": "BP-p7zmh96m",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-09-18",
+    "last_updated": "2026-12-17",
     "management_actions": [
         {
             "dependencies": {
@@ -84,8 +84,11 @@
     ],
     "metadata_version": "2026.1.0",
     "name": "Azure Resource Group - Bicep",
+    "parameters": [],
     "resource_name_template": null,
     "resource_type": {
+        "categories": [],
+        "description": null,
         "icon": "fas fa-layer-group",
         "id": "RT-l5z0vt90",
         "internal_only": false,
