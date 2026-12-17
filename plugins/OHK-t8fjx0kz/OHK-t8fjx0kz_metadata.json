@@ -1,6 +1,7 @@
 {
     "description": "Attaches a provisioned Azure VM's network interfaces to the network security group in its azure_nsg field.",
     "id": "OHK-t8fjx0kz",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Azure NSG - Attach VM to NSG",
     "resource_technologies": [],

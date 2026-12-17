@@ -1,10 +1,10 @@
 {
-    "description": "Adds Cluster, Node pools, Workloads, and Groups tabs to Google Kubernetes Engine cluster resources with the console's basics, networking and security, upgrades, features, node pool scaling, upgrade, and deletion, per-node and per-namespace workload figures, and the CloudBolt groups that may order namespaces on the cluster, and Connect and Workloads tabs to GKE namespace landing zones with kubectl access details and a live inventory.",
+    "description": null,
     "enabled": true,
     "icon_url": "",
     "id": "XUI-8egdz3e9",
     "label": "Google GKE Cluster",
-    "last_updated": "2026-10-21",
+    "last_updated": "2026-12-17",
     "maximum_version_required": "",
     "minimum_version_required": "8.6",
     "name": "google_gke_cluster",
