@@ -85,13 +85,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-kephq8iq",
-            "shared_modules/SHM-4yw92b8x"
+            "shared_modules/SHM-4yw92b8x",
+            "shared_modules/SHM-kephq8iq"
         ]
     },
     "description": "Grants or revokes kubectl access to a GKE namespace for a Google account, group, or service account through a namespace RoleBinding, and a CloudBolt group's entitlement to its environment.",
     "id": "OHK-vdhjpyg2",
-    "last_updated": "2026-10-21",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Manage GKE Namespace Access",
     "resource_technologies": [],
