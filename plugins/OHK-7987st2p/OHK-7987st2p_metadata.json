@@ -8,12 +8,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a424"
+                        "name": "env_id_a279"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "resource_group_a424"
+                        "name": "resource_group_a279"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -59,12 +59,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a424"
+                        "name": "env_id_a279"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "resource_group_a424"
+                        "name": "resource_group_a279"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -93,6 +93,7 @@
     ],
     "description": "Creates an Azure network security group.",
     "id": "OHK-7987st2p",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Azure Network Security Group Build",
     "resource_technologies": [
