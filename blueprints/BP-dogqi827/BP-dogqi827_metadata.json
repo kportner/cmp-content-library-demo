@@ -102,7 +102,7 @@
         }
     ],
     "metadata_version": "2026.1.0",
-    "name": "AKS Namespace",
+    "name": "AKS Namespace Blueprint",
     "parameters": [],
     "resource_name_template": null,
     "resource_type": {
