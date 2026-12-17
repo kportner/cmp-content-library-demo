@@ -165,13 +165,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-ptvp0km4",
-            "shared_modules/SHM-cozv547n"
+            "shared_modules/SHM-cozv547n",
+            "shared_modules/SHM-ptvp0km4"
         ]
     },
     "description": "Creates an AKS managed namespace with a tiered quota, default container limits, and the chosen ingress and egress policies on an existing cluster, then pins a CloudBolt environment to it, entitles the ordering group, and grants Microsoft Entra principals namespace-scoped Azure RBAC access.",
     "id": "OHK-735mhtvh",
-    "last_updated": "2026-10-19",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "AKS Namespace",
     "resource_technologies": [],
