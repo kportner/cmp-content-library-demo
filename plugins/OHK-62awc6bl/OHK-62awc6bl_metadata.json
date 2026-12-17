@@ -1,6 +1,7 @@
 {
     "description": "Discovers AWS security groups in every region the AWS resource handlers' environments use.",
     "id": "OHK-62awc6bl",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "AWS Security Group Sync",
     "resource_technologies": [],

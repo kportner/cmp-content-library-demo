@@ -56,12 +56,15 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-10-23",
+    "last_updated": "2026-12-17",
     "management_actions": [],
     "metadata_version": "2026.1.0",
     "name": "AWS Security Group",
+    "parameters": [],
     "resource_name_template": "",
     "resource_type": {
+        "categories": [],
+        "description": null,
         "icon": "",
         "id": "RT-3vsv1jd0",
         "internal_only": false,
