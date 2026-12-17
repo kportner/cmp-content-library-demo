@@ -22,6 +22,7 @@
     ],
     "description": "Upgrades the EKS cluster's Kubernetes control plane to the chosen version and waits for the update to finish.",
     "id": "OHK-rvuo63r2",
+    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Update EKS Version",
     "resource_technologies": [],

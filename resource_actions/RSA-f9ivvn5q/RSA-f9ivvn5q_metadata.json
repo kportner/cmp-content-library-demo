@@ -2,22 +2,22 @@
     "action_input_default_values": [
         {
             "label": "Desired Nodes",
-            "name": "desired_nodes_a209",
+            "name": "desired_nodes",
             "value": "2"
         },
         {
             "label": "Disk Size",
-            "name": "disk_size_a209",
+            "name": "disk_size",
             "value": "20"
         },
         {
             "label": "Max Nodes",
-            "name": "max_nodes_a209",
+            "name": "max_nodes",
             "value": "2"
         },
         {
             "label": "Min Nodes",
-            "name": "min_nodes_a209",
+            "name": "min_nodes",
             "value": "2"
         }
     ],
@@ -30,12 +30,12 @@
             "field-dependency-dependent-set": [
                 {
                     "controlling-field": {
-                        "name": "ami_type_a209"
+                        "name": "ami_type_a250"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "instance_type_a209"
+                        "name": "instance_type_a250"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -104,12 +104,12 @@
             "field-dependency-controlling-set": [
                 {
                     "controlling-field": {
-                        "name": "ami_type_a209"
+                        "name": "ami_type_a250"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "instance_type_a209"
+                        "name": "instance_type_a250"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -207,7 +207,7 @@
     "id": "RSA-f9ivvn5q",
     "is_synchronous": false,
     "label": "Add AWS EKS Nodegroup",
-    "last_updated": null,
+    "last_updated": "2026-12-17",
     "list_view_visible": true,
     "mcp_destructive_hint": null,
     "mcp_idempotent_hint": null,
