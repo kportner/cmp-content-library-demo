@@ -46,12 +46,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a326"
+                        "name": "env_id_a415"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "team_group_name_a326"
+                        "name": "team_group_name_a415"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -135,12 +135,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a326"
+                        "name": "env_id_a415"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "team_group_name_a326"
+                        "name": "team_group_name_a415"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -178,7 +178,6 @@
     },
     "description": "Creates an OpenShift project with quota, limits, network policies, and an optional role binding, then pins a CloudBolt environment to it.",
     "id": "OHK-prew0osh",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "OpenShift Project Landing Zone",
     "resource_technologies": [],

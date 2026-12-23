@@ -1,10 +1,10 @@
 {
-    "description": null,
+    "description": "Adds Cluster, Node pools, Workloads, and Groups tabs to Azure Kubernetes Service cluster resources with the portal's essentials and properties, upgrades, integrations, node pool scaling, upgrade, and deletion, per-node and per-namespace workload figures, and the CloudBolt groups that may order namespaces on the cluster, and Connect and Workloads tabs to AKS namespace landing zones with kubectl access details and a live inventory.",
     "enabled": true,
     "icon_url": "",
     "id": "XUI-nr5iiu60",
     "label": "Azure AKS Cluster",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-21",
     "maximum_version_required": "",
     "minimum_version_required": "8.6",
     "name": "azure_aks_cluster",

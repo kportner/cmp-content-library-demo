@@ -110,7 +110,6 @@
     },
     "description": "Creates or deletes an IAM role that a GitHub Actions workflow assumes through OIDC, with kubectl access to an EKS namespace through an access entry.",
     "id": "OHK-h9moajbi",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Manage AWS EKS Namespace Pipeline Identity",
     "resource_technologies": [],

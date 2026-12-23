@@ -1,7 +1,6 @@
 {
     "description": "Deletes the AWS security group behind the resource.",
     "id": "OHK-9y493oyz",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "AWS Security Group Teardown",
     "resource_technologies": [],

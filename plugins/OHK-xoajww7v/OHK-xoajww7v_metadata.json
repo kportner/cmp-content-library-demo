@@ -1,7 +1,6 @@
 {
     "description": "Evaluates the resource handler's tag map against order and resource parameters and stores the result in cb_generated_tags.",
     "id": "OHK-xoajww7v",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Generate Tags from Resource Handler Tag Map",
     "resource_technologies": [],

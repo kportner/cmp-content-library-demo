@@ -90,7 +90,6 @@
     },
     "description": "Creates a namespace landing zone on this cluster for a chosen CloudBolt group, filed as an AWS EKS Namespace resource with the same quota, policies, and pinned environment as an ordered one.",
     "id": "OHK-oguk4oad",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Create AWS EKS Namespace",
     "resource_technologies": [],

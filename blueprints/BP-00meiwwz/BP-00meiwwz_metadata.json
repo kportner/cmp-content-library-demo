@@ -46,14 +46,14 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-07",
     "management_actions": [
         {
             "dependencies": {
                 "resource_action": "resource_actions/RSA-dxrh4m6j"
             },
             "enabled": true,
-            "label": "Terraform Update"
+            "label": "Update Variables"
         },
         {
             "dependencies": {
@@ -93,36 +93,6 @@
             "required": true,
             "show_as_attribute": false,
             "show_on_servers": false,
-            "type": "STR",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
-            "constraints": "Unconstrained",
-            "description": "The nocode-* module this deployment is provisioned from, pinned as this parameter's only option.",
-            "destination": "Resource",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "gen_options_hooks": [
-                {
-                    "dependencies": {
-                        "orchestration_hook": "orchestration_actions/HPA-swe1kifa"
-                    },
-                    "enabled": true,
-                    "name": "Generate options for HCP Terraform coordinates"
-                }
-            ],
-            "global_options": [],
-            "id": "CF-679cv8ny",
-            "label": "TFC No-Code Module ID",
-            "name": "tfc_nocode_module_id",
-            "options": [],
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": true,
-            "show_as_attribute": false,
-            "show_on_servers": true,
             "type": "STR",
             "value_pattern_string": null
         },
@@ -185,12 +155,40 @@
             "show_on_servers": true,
             "type": "STR",
             "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "constraints": "Unconstrained",
+            "description": "The nocode-* module this deployment is provisioned from, pinned as this parameter's only option.",
+            "destination": "Resource",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "gen_options_hooks": [
+                {
+                    "dependencies": {
+                        "orchestration_hook": "orchestration_actions/HPA-swe1kifa"
+                    },
+                    "enabled": true,
+                    "name": "Generate options for HCP Terraform coordinates"
+                }
+            ],
+            "global_options": [],
+            "id": "CF-679cv8ny",
+            "label": "TFC No-Code Module ID",
+            "name": "tfc_nocode_module_id",
+            "options": [],
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": true,
+            "show_as_attribute": false,
+            "show_on_servers": true,
+            "type": "STR",
+            "value_pattern_string": null
         }
     ],
     "resource_name_template": null,
     "resource_type": {
-        "categories": [],
-        "description": null,
         "icon": "fas fa-cloud",
         "id": "RT-nbw86jvn",
         "internal_only": false,

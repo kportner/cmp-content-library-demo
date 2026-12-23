@@ -2,7 +2,6 @@
     "description": "REST helpers for Azure Resource Manager management locks, authenticated as a CloudBolt Azure resource handler.",
     "id": "SHM-i1oshqxg",
     "label": "Azure Management Locks",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "azure_management_locks",
     "name": "azure_management_locks",
