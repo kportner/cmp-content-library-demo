@@ -1,13 +1,12 @@
 {
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-bbswv27r",
-            "shared_modules/SHM-eybr4hgz"
+            "shared_modules/SHM-eybr4hgz",
+            "shared_modules/SHM-bbswv27r"
         ]
     },
     "description": "Reports drift between a Bicep deployment stack and its template with a read-only what-if.",
     "id": "OHK-9n4wfasa",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Drift Check",
     "resource_technologies": [],

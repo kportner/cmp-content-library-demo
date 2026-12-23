@@ -14,6 +14,7 @@
             "execute_in_parallel": false,
             "id": "BDI-zu6kqg4b",
             "name": "AKS Namespace",
+            "parameter_defaults": [],
             "rate": null,
             "run_on_scale_up": true,
             "show_on_order_form": true,
@@ -56,7 +57,7 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-19",
     "management_actions": [
         {
             "dependencies": {
@@ -102,7 +103,7 @@
         }
     ],
     "metadata_version": "2026.1.0",
-    "name": "AKS Namespace Blueprint",
+    "name": "AKS Namespace",
     "parameters": [],
     "resource_name_template": null,
     "resource_type": {

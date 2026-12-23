@@ -2,7 +2,6 @@
     "description": "HCP Terraform REST client and run engine for workspace-per-deployment provisioning.",
     "id": "SHM-jlguerjr",
     "label": "HCP Terraform API",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "tfc_api",
     "name": "tfc_api",

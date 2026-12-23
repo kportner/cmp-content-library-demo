@@ -51,7 +51,7 @@
     "id": "BP-zmeot1ff",
     "is_orderable": true,
     "labels": [],
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-09-18",
     "management_actions": [
         {
             "dependencies": {
@@ -77,11 +77,8 @@
     ],
     "metadata_version": "2026.1.0",
     "name": "Azure Resource Group",
-    "parameters": [],
     "resource_name_template": null,
     "resource_type": {
-        "categories": [],
-        "description": null,
         "icon": "fas fa-layer-group",
         "id": "RT-l5z0vt90",
         "internal_only": false,

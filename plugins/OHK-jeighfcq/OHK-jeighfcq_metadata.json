@@ -45,13 +45,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-cozv547n",
-            "shared_modules/SHM-ptvp0km4"
+            "shared_modules/SHM-ptvp0km4",
+            "shared_modules/SHM-cozv547n"
         ]
     },
     "description": "Moves an AKS namespace landing zone to a different size tier after approval and mirrors the new quota into its environment.",
     "id": "OHK-jeighfcq",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-19",
     "max_retries": 0,
     "name": "Request AKS Namespace Quota Change",
     "resource_technologies": [],

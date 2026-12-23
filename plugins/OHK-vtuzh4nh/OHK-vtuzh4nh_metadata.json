@@ -25,13 +25,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-4yw92b8x",
-            "shared_modules/SHM-kephq8iq"
+            "shared_modules/SHM-kephq8iq",
+            "shared_modules/SHM-4yw92b8x"
         ]
     },
     "description": "Extends a GKE namespace landing zone's expiration date on the resource and the namespace annotation.",
     "id": "OHK-vtuzh4nh",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-21",
     "max_retries": 0,
     "name": "Extend GKE Namespace Expiration",
     "resource_technologies": [],

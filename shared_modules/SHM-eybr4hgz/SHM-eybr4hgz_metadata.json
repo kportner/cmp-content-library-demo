@@ -2,7 +2,6 @@
     "description": "GitHub API client that authenticates with the GitHub ConnectionInfo when one is usable and otherwise fetches public repositories anonymously, with directory listing, raw file download, and archive fetch.",
     "id": "SHM-eybr4hgz",
     "label": "GitHub",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "module_name": "github",
     "name": "github",
