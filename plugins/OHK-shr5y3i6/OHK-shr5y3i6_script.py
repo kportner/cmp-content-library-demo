@@ -16,8 +16,9 @@ cluster (gcp_gke.cluster_body):
   * Workload Identity Federation for GKE
   * Shielded GKE nodes on Container-Optimized OS with auto-upgrade and
     auto-repair; no legacy ABAC and no client certificate
-  * a control plane reachable only from the networks the environment's
-    gke_authorized_networks parameter lists, CloudBolt's own address included
+  * a control plane reachable only from the Control Plane Authorized Networks,
+    CloudBolt's own address included; an administrator sets them as the build
+    item's default, which takes the field off the order form
   * optional private nodes and Google Groups for RBAC
   https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters/create
   https://cloud.google.com/kubernetes-engine/docs/how-to/hardening-your-cluster
@@ -42,7 +43,6 @@ import re
 from common.methods import set_progress
 from infrastructure.models import Environment
 from shared_modules.gcp_gke import (
-    AUTHORIZED_NETWORKS_FIELD,
     CLUSTER_NAME_RE,
     DEFAULT_POOL_NAME,
     GKEApi,
@@ -53,7 +53,6 @@ from shared_modules.gcp_gke import (
     add_environment_groups,
     apply_cluster_admins,
     assignable_groups,
-    authorized_networks_for_environment,
     channel_versions,
     cluster_body,
     ensure_cluster_fields,
@@ -66,6 +65,7 @@ from shared_modules.gcp_gke import (
     handler_for_environment,
     int_input,
     node_pool_body,
+    parse_authorized_networks,
     parse_rbac_principals,
     pick_secondary_ranges,
     project_for_environment,
@@ -254,6 +254,7 @@ def run(job, resource, **kwargs):
     node_count = int_input("{{ gke_node_count }}", 1)
     max_count = int_input("{{ gke_max_node_count }}", 0)
     private = truthy("{{ gke_enable_private_nodes }}")
+    networks_text = text_input("""{{ gke_authorized_networks }}""")
     admins_text = text_input("""{{ gke_admin_principals }}""")
     security_group = text_input("{{ gke_security_group }}").lower()
     entitled_ids = group_ids_in("""{{ gke_entitled_groups }}""")
@@ -289,6 +290,16 @@ def run(job, resource, **kwargs):
     if max_count and not node_count <= max_count <= MAX_NODES:
         return ("FAILURE", "", f"Autoscale Maximum ({max_count}) must be at least the nodes per zone "
                 f"({node_count}) and at most {MAX_NODES}.")
+    try:
+        authorized_networks = parse_authorized_networks(networks_text)
+    except GKEError as exc:
+        return "FAILURE", "", f"Control Plane Authorized Networks is not usable. {exc}"
+    if not authorized_networks:
+        # Without the list CloudBolt could not reach the cluster it builds, or everyone could.
+        return ("FAILURE", "", "Control Plane Authorized Networks is empty, so CloudBolt could not reach the new "
+                "cluster. A CloudBolt administrator should set its default on the blueprint's GKE Cluster Build "
+                "item to the public IP address CloudBolt connects from, for example 203.0.113.7/32. The "
+                "blueprint's README explains how to find it.")
     if security_group and not SECURITY_GROUP_RE.match(security_group):
         return ("FAILURE", "", f"'{security_group}' is not a Google Groups for RBAC group; it must be "
                 "gke-security-groups@YOUR-DOMAIN.")
@@ -304,7 +315,6 @@ def run(job, resource, **kwargs):
         return "FAILURE", "", f"No CloudBolt group to entitle has the ID(s) {', '.join(unknown)}."
 
     try:
-        authorized_networks = authorized_networks_for_environment(env)
         rh = handler_for_environment(env)
         project = project_for_environment(env, rh)
         api = GKEApi(rh)
@@ -403,7 +413,7 @@ def run(job, resource, **kwargs):
     except GKEError as exc:
         return ("FAILURE", "", f"The cluster was created, but CloudBolt could not register it as a container "
                 f"orchestrator: {exc} The order allowed {', '.join(authorized_networks)}. Correct the cluster's "
-                f"authorized networks in Google Cloud and the environment's {AUTHORIZED_NETWORKS_FIELD} parameter "
+                "authorized networks in Google Cloud, and the default on the blueprint's GKE Cluster Build item, "
                 "if CloudBolt connects from another address, then run List GKE Node Pools on the cluster to try "
                 "again.")
     set_progress(f"Registered container orchestrator '{orchestrator.name}' and environment '{cluster_env.name}'.")

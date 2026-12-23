@@ -31,19 +31,19 @@ Creates a GKE Standard cluster in a GCP environment the ordering group can use. 
 | Recurring job | [RJB-e2hzhbyx](../../recurring_jobs/RJB-e2hzhbyx/) | Scale GKE Node Pools on Power Schedule (hook OHK-k5dwomc6) |
 | UI extension | [XUI-8egdz3e9](../../extensions/XUI-8egdz3e9/) | Google GKE Cluster tabs (Cluster, Node pools, Workloads, Groups, Power Schedule) |
 
-Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups, Power Schedule (optional).
+Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups, Power Schedule (optional). Control Plane Authorized Networks also shows until an administrator sets its default (see Control plane access below).
 
 ## Prerequisites
 - A GCP resource handler with at least one environment whose zone (`gcp_zone`) and machine type (`gcp_node_size`) options are imported. Region lists the regions of the environment's zones, Machine Type its x86 general-purpose and compute-optimized machine types (accelerator, memory-optimized, Arm, and shared-core types are left out). The order form lists environments, not handlers.
 - The handler's identity needs Kubernetes Engine Admin (`roles/container.admin`) on the environment's project: it creates clusters and node pools, and creates the cluster-admin binding for CloudBolt's ServiceAccount inside each cluster. It also needs `compute.subnetworks.list` and `compute.subnetworks.use` on the subnetwork's project (a Shared VPC host project additionally needs the roles GKE documents for Shared VPC), and `iam.serviceAccounts.actAs` on the node service account (the Compute Engine default service account).
 - For teardown and the power schedule the handler's identity also needs, on the cluster's project: Compute Storage Admin (`roles/compute.storageAdmin`, or `compute.disks.get` and `compute.disks.delete`) to delete the persistent disks the cluster provisioned, and Compute Viewer (`roles/compute.viewer`) for `compute.instanceGroupManagers.get` (node pool sizes), `compute.forwardingRules.list` and `compute.globalForwardingRules.list` (the leftover load balancer check). Without the disk permissions teardown ends in a warning and leaves the disks.
-- Each GCP environment lists the public IP address CloudBolt connects from in its `gke_authorized_networks` parameter (see Control plane access below), and the appliance may open HTTPS connections to Google Cloud public addresses.
+- You know the public IP address CloudBolt connects from (see Control plane access below), and the appliance may open HTTPS connections to Google Cloud public addresses.
 
 ## Setup
 1. Sync the repo, then restart CloudBolt (the job engine and the web server): every plugin here imports the `gcp_gke` shared module, which running processes cache.
 2. Entitle the ordering groups to the GCP environments. `any_group_can_deploy` is true, so every group may order the blueprint itself.
 3. Choose who may order namespaces on a cluster with Entitled CloudBolt Groups on the order form, or later on the cluster's Groups tab (Manage GKE Cluster Groups); no environment administrator is needed. Both change the groups of the cluster's `Resource-<cluster> Environment#<location>` environment. On an appliance that restricts new environments, that environment starts in the Unassigned group, and no group sees the cluster until groups are entitled or all groups are allowed.
-4. Set `gke_authorized_networks` on each GCP environment, as Control plane access below describes. Orders fail until it is set.
+4. Set the default for Control Plane Authorized Networks on the GKE Cluster Build item, as Control plane access below describes. Until then the order form asks for it, and an order that leaves it empty fails.
 5. Optional: enable StormForge, as StormForge below describes.
 
 ## Notes
@@ -67,7 +67,7 @@ Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release
 - After the cluster build, Install StormForge Agent installs the StormForge agent with Helm in a short-lived Job and registers the cluster with StormForge; a problem is only a warning. Install or Upgrade StormForge Agent retries, upgrades or reinstalls it, and teardown removes the cluster from StormForge after deleting it. See StormForge below.
 
 ## Control plane access
-CloudBolt connects to each new cluster's Kubernetes API over its public IP address. The build limits that address to the networks in the environment's `gke_authorized_networks` parameter (GKE's control plane authorized networks) and refuses other Google Cloud customers' addresses. An order stops before creating anything when the parameter is empty, not valid, or holds only private addresses.
+CloudBolt connects to each new cluster's Kubernetes API over its public IP address. The build limits that address to the networks in the GKE Cluster Build item's Control Plane Authorized Networks input (GKE's control plane authorized networks) and refuses other Google Cloud customers' addresses. An order stops before creating anything when the input is empty, not valid, or holds only private addresses.
 
 To set it, as a CloudBolt administrator:
 1. Find the public IP address the appliance's outbound traffic leaves from. On the appliance, run:
@@ -75,12 +75,14 @@ To set it, as a CloudBolt administrator:
    curl -4 https://checkip.amazonaws.com
    ```
    Confirm the answer with your network team: traffic to Google may leave through a proxy or one of several NAT addresses, and then every one of those addresses must be listed. The appliance's own private address does not work.
-2. In **Admin > Parameters**, create a String parameter named `gke_authorized_networks`, labeled GKE Authorized Networks. The first order creates it if it is missing.
-3. On each GCP environment's **Parameters** tab, add the parameter and enter the address, for example `203.0.113.7/32`. Separate several with commas, up to 50 IPv4 addresses or CIDR ranges.
+2. If the blueprint is read-only because it is synced from a repository, set **Remote Content Mode** to "Enable editing remote content from repositories" under **Resource management** on the admin **Miscellaneous settings** page. You can set it back after the next step.
+3. On this blueprint, edit the **GKE Cluster Build** item and enter the address in "Default value for Control Plane Authorized Networks", for example `203.0.113.7/32`. Separate several with commas, up to 50 IPv4 addresses or CIDR ranges.
+
+Once the default is set, the field no longer shows on the order form and every order uses the default, in every GCP environment. A later sync of the repository keeps it. To let the people ordering see and change the list, clear "Hide from user when a default value is set" on the plugin's input; what they enter replaces the default, so it must still include CloudBolt's address. Hiding the field is not an access control: an order placed through the API may still send its own list.
 
 Also list the networks of anyone who runs `kubectl` against the clusters and of CI/CD runners that deploy to them; IAM roles alone no longer let them in.
 
-- The list applies when a cluster is created. After changing it, for example because the appliance's address changed, also update existing clusters: in Google Cloud, edit the cluster's control plane authorized networks.
+- The list applies when a cluster is created. After changing the default, for example because the appliance's address changed, also update existing clusters: in Google Cloud, edit the cluster's control plane authorized networks.
 - If an order fails because CloudBolt cannot reach the Kubernetes API, correct the cluster's authorized networks in Google Cloud, then run List GKE Node Pools, which retries the registration.
 - A Google Cloud organization policy that allows only the DNS-based endpoint (`container.managed.enableControlPlaneDNSOnlyAccess`) is not supported, because CloudBolt connects by IP address.
 

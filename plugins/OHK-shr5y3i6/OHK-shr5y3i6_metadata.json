@@ -408,6 +408,25 @@
         {
             "allow_multiple": false,
             "available_all_servers": false,
+            "description": "Public IPv4 addresses or CIDR ranges that may reach the cluster's control plane, comma-separated. Must include the address CloudBolt connects from. An administrator normally sets this as the build item's default, which takes the field off the order form.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": true,
+            "id": "CF-n7wq2kzd",
+            "label": "Control Plane Authorized Networks",
+            "name": "gke_authorized_networks",
+            "placeholder": "203.0.113.7/32",
+            "relevant_osfamilies": [],
+            "required": false,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
             "description": "Google users, groups, or service accounts bound to cluster-admin, comma-separated: user:EMAIL, group:EMAIL, or serviceAccount:EMAIL. Groups need the RBAC Security Group.",
             "field_dependency_controlling_set": [],
             "field_dependency_dependent_set": [],
@@ -475,6 +494,7 @@
         "gke_node_count",
         "gke_max_node_count",
         "gke_enable_private_nodes",
+        "gke_authorized_networks",
         "gke_admin_principals",
         "gke_security_group",
         "gke_entitled_groups"

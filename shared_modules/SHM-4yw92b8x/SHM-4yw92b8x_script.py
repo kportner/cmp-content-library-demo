@@ -84,9 +84,7 @@ NAMESPACE_ENV_FIELD = "kubernetes_namespace"
 # The field that marks a Kubernetes Cluster resource as a GKE cluster.
 GKE_MARKER_FIELD = "gke_cluster_name"
 
-# The parameter on a GCP environment that lists who may reach the control plane
-# of the clusters built in it. An administrator sets it; it is never on the order form.
-AUTHORIZED_NETWORKS_FIELD = "gke_authorized_networks"
+# The most control plane authorized networks a cluster takes.
 # https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#MasterAuthorizedNetworksConfig
 MAX_AUTHORIZED_NETWORKS = 50
 
@@ -934,8 +932,8 @@ def project_for_environment(env, rh=None):
     return project.gcp_id
 
 
-def parse_authorized_networks(texts):
-    """CIDRs from the parameter's value(s), each holding one or more separated by commas or spaces.
+def parse_authorized_networks(text):
+    """CIDRs from a list separated by commas, semicolons, or spaces; [] when it is empty.
 
     An address without a prefix is that one address. Raises GKEError for an
     entry that is not IPv4, for more than GKE accepts, and when every entry is
@@ -944,7 +942,7 @@ def parse_authorized_networks(texts):
     https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation
     """
     networks, bad = [], []
-    for entry in re.split(r"[\s,;]+", " ".join(str(text or "") for text in texts)):
+    for entry in re.split(r"[\s,;]+", str(text or "")):
         if not entry:
             continue
         try:
@@ -962,27 +960,6 @@ def parse_authorized_networks(texts):
         raise GKEError(f"{', '.join(map(str, networks))} holds no public address. List the public IP address "
                        "CloudBolt's outbound traffic leaves from, not the appliance's private address.")
     return [str(network) for network in networks]
-
-
-def authorized_networks_for_environment(env):
-    """The CIDRs that may reach the control plane of clusters built in ``env``, or raise GKEError.
-
-    An empty parameter is an error: without the list CloudBolt could not reach
-    the cluster it builds, or everyone could.
-    """
-    ensure_environment_fields()
-    values = [v.value for v in env.get_cfvs_for_custom_field(AUTHORIZED_NETWORKS_FIELD)]
-    try:
-        networks = parse_authorized_networks(values)
-    except GKEError as exc:
-        raise GKEError(f"The GKE Authorized Networks parameter ({AUTHORIZED_NETWORKS_FIELD}) on environment "
-                       f"'{env.name}' is not usable. {exc}")
-    if not networks:
-        raise GKEError(f"Environment '{env.name}' does not say which networks may reach a new cluster's control "
-                       f"plane. A CloudBolt administrator must set the GKE Authorized Networks parameter "
-                       f"({AUTHORIZED_NETWORKS_FIELD}) on the environment to the public IP address CloudBolt "
-                       "connects from, for example 203.0.113.7/32. The blueprint's README explains how to find it.")
-    return networks
 
 
 def environment_zones(env):
@@ -1115,14 +1092,6 @@ CLUSTER_FIELDS = [
      "Kubernetes container orchestrator CloudBolt uses to reach the cluster.", False),
 ]
 
-# The parameters an administrator sets on a GCP environment.
-ENVIRONMENT_FIELDS = [
-    (AUTHORIZED_NETWORKS_FIELD, "GKE Authorized Networks", "STR",
-     "Public IP addresses or CIDR ranges that may reach the control plane of GKE clusters built in this "
-     "environment, comma-separated. Must include the address CloudBolt's outbound traffic leaves from, "
-     "for example 203.0.113.7/32.", False),
-]
-
 # The custom fields on a GKE Node Pool sub-resource.
 POOL_FIELDS = [
     ("gke_pool_name", "Node Pool", "STR", "Name of the GKE node pool.", True),
@@ -1213,10 +1182,6 @@ def _ensure_fields(definitions):
 
 def ensure_cluster_fields():
     _ensure_fields(CLUSTER_FIELDS)
-
-
-def ensure_environment_fields():
-    _ensure_fields(ENVIRONMENT_FIELDS)
 
 
 def ensure_pool_fields():
