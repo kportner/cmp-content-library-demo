@@ -45,6 +45,7 @@ for the change to take effect.
 
 import base64
 import datetime
+import ipaddress
 import json
 import os
 import re
@@ -82,6 +83,10 @@ NAMESPACE_ENV_FIELD = "kubernetes_namespace"
 
 # The field that marks a Kubernetes Cluster resource as a GKE cluster.
 GKE_MARKER_FIELD = "gke_cluster_name"
+
+# The most control plane authorized networks a cluster takes.
+# https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#MasterAuthorizedNetworksConfig
+MAX_AUTHORIZED_NETWORKS = 50
 
 # Cluster names: up to 40 characters of lowercase letters, digits, and hyphens,
 # starting with a letter and ending with a letter or digit.
@@ -127,6 +132,13 @@ class GKEError(Exception):
         super().__init__(message)
         self.status_code = status_code
         self.reason = reason or ""
+
+
+def is_busy_error(exc):
+    """True when GKE refused a change because another operation holds the cluster or node pool.
+    https://cloud.google.com/kubernetes-engine/docs/troubleshooting/concurrent-operations
+    """
+    return bool(BUSY_RE.search(str(exc)))
 
 
 # ---------------------------------------------------------------------------
@@ -503,6 +515,42 @@ class GKECluster:
         self._wait(operation, what)
         return self.get_pool(pool)
 
+    # -- node pool changes that do not wait (the power schedule job) -----------
+    def start_pool_size(self, pool, node_count):
+        """nodePools.setSize {nodeCount} (nodes per zone); returns the operation without waiting.
+
+        A refusal because another operation holds the cluster or pool raises
+        GKEError at once (is_busy_error tells it apart); the caller retries.
+        https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools/setSize
+        """
+        return self.api.call(
+            self._pools.setSize(name=self.pool_path(pool), body={"nodeCount": int(node_count)}),
+            what=f"Resizing node pool '{pool}' to {node_count} node(s) per zone")
+
+    def start_pool_autoscaling(self, pool, autoscaling):
+        """nodePools.setAutoscaling {autoscaling: NodePoolAutoscaling}; returns the operation without waiting.
+
+        ``autoscaling`` is sent as given, so a NodePoolAutoscaling read from
+        nodePools.get can be put back unchanged; {"enabled": False} turns the
+        cluster autoscaler off for the pool.
+        https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools/setAutoscaling
+        https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools#NodePoolAutoscaling
+        """
+        return self.api.call(
+            self._pools.setAutoscaling(name=self.pool_path(pool), body={"autoscaling": autoscaling}),
+            what=f"Setting autoscaling of node pool '{pool}'")
+
+    def operation(self, operation):
+        """The current state of an operation a start_* call returned: operations.get.
+        {name, status: PENDING | RUNNING | DONE | ABORTING, error {code, message}, statusMessage}
+        https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.operations/get
+        """
+        op_name = str((operation or {}).get("name") or "")
+        full_name = op_name if op_name.startswith("projects/") else \
+            f"projects/{self.project}/locations/{self.location}/operations/{op_name}"
+        return self.api.call(self.api.container.projects().locations().operations().get(name=full_name),
+                             what=f"Checking operation {op_name}") or {}
+
     def upgrade_pool(self, pool, version="-"):
         """nodePools.update {nodeVersion, imageType} and wait; '-' moves the nodes to the control plane's version.
 
@@ -591,6 +639,20 @@ DEFAULT_IMAGE_TYPE = "COS_CONTAINERD"
 DEFAULT_DISK_TYPE = "pd-balanced"
 DEFAULT_DISK_SIZE_GB = 100
 
+# The add-ons every cluster of this blueprint runs, named in the create
+# request instead of left to GKE's defaults: the Compute Engine persistent
+# disk CSI driver (GKE then installs the standard-rwo and premium-rwo
+# StorageClasses), HTTP load balancing (Ingress and Gateway), and horizontal
+# Pod autoscaling. All three are free components; shared_modules/gke_baseline
+# checks them, and the rest of the baseline, on a running cluster.
+#   https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#AddonsConfig
+#   https://cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/gce-pd-csi-driver
+BASELINE_ADDONS = {
+    "gcePersistentDiskCsiDriverConfig": {"enabled": True},
+    "httpLoadBalancing": {"disabled": False},
+    "horizontalPodAutoscaling": {"disabled": False},
+}
+
 
 def node_pool_body(name, machine_type, node_count, max_count=0, min_count=None, spot=False, labels=None,
                    version=None):
@@ -636,8 +698,34 @@ def node_pool_body(name, machine_type, node_count, max_count=0, min_count=None, 
     return body
 
 
-def cluster_body(name, project, location, subnetwork, network, pool, channel="REGULAR", version="",
-                 private_nodes=False, security_group="", labels=None, description="", pod_range="",
+def control_plane_access(authorized_networks):
+    """The controlPlaneEndpointsConfig that lets only ``authorized_networks`` (CIDRs) reach the public endpoint.
+
+    Every setting is sent, because GKE otherwise applies its own defaults or
+    the project's: CloudBolt connects to the public IP endpoint, so IP access
+    and that endpoint are on, limited to the listed networks. Other Google
+    Cloud customers' public IP addresses are refused; nodes are unaffected,
+    since they use the internal endpoint.
+    https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#ControlPlaneEndpointsConfig
+    https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation
+    """
+    if not authorized_networks:
+        raise GKEError("No authorized networks were given for the cluster's control plane.")
+    return {
+        "ipEndpointsConfig": {
+            "enabled": True,
+            "enablePublicEndpoint": True,
+            "authorizedNetworksConfig": {
+                "enabled": True,
+                "gcpPublicCidrsAccessEnabled": False,
+                "cidrBlocks": [{"displayName": "CloudBolt", "cidrBlock": cidr} for cidr in authorized_networks],
+            },
+        },
+    }
+
+
+def cluster_body(name, project, location, subnetwork, network, pool, authorized_networks, channel="REGULAR",
+                 version="", private_nodes=False, security_group="", labels=None, description="", pod_range="",
                  service_range=""):
     """The Cluster for clusters.create: a Standard cluster with GKE's recommended hardening.
 
@@ -646,8 +734,10 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
         ranges created by GKE
       * GKE Dataplane V2, which enforces Kubernetes NetworkPolicy
       * Workload Identity Federation for GKE (PROJECT.svc.id.goog)
+      * the baseline add-ons (BASELINE_ADDONS)
       * Shielded GKE nodes; no legacy ABAC; no client certificate
-      * optional private nodes and Google Groups for RBAC
+      * a public control plane endpoint that only ``authorized_networks`` reach
+      * private or public nodes, stated either way, and optional Google Groups for RBAC
     https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#Cluster
     https://cloud.google.com/kubernetes-engine/docs/how-to/hardening-your-cluster
     https://cloud.google.com/kubernetes-engine/docs/how-to/alias-ips
@@ -678,8 +768,14 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
         "network": network,
         "subnetwork": subnetwork,
         "ipAllocationPolicy": {"useIpAliases": True},
-        "networkConfig": {"datapathProvider": "ADVANCED_DATAPATH"},
+        # defaultEnablePrivateNodes replaces the deprecated
+        # privateClusterConfig.enablePrivateNodes; it needs VPC-native networking.
+        # https://cloud.google.com/kubernetes-engine/docs/how-to/latest/network-isolation
+        "networkConfig": {"datapathProvider": "ADVANCED_DATAPATH",
+                          "defaultEnablePrivateNodes": bool(private_nodes)},
+        "controlPlaneEndpointsConfig": control_plane_access(authorized_networks),
         "workloadIdentityConfig": {"workloadPool": f"{project}.svc.id.goog"},
+        "addonsConfig": {key: dict(value) for key, value in BASELINE_ADDONS.items()},
         "shieldedNodes": {"enabled": True},
         "legacyAbac": {"enabled": False},
         "masterAuth": {"clientCertificateConfig": {"issueClientCertificate": False}},
@@ -689,11 +785,6 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
     if pod_range and service_range:
         body["ipAllocationPolicy"].update(clusterSecondaryRangeName=pod_range,
                                           servicesSecondaryRangeName=service_range)
-    if private_nodes:
-        # networkConfig.defaultEnablePrivateNodes replaces the deprecated
-        # privateClusterConfig.enablePrivateNodes; it needs VPC-native networking.
-        # https://cloud.google.com/kubernetes-engine/docs/how-to/latest/network-isolation
-        body["networkConfig"]["defaultEnablePrivateNodes"] = True
     if security_group:
         body["authenticatorGroupsConfig"] = {"enabled": True, "securityGroup": security_group}
     return body
@@ -839,6 +930,36 @@ def project_for_environment(env, rh=None):
     if project is None or not getattr(project, "gcp_id", ""):
         raise GKEError(f"Environment '{env}' has no Google Cloud project.")
     return project.gcp_id
+
+
+def parse_authorized_networks(text):
+    """CIDRs from a list separated by commas, semicolons, or spaces; [] when it is empty.
+
+    An address without a prefix is that one address. Raises GKEError for an
+    entry that is not IPv4, for more than GKE accepts, and when every entry is
+    a private address: GKE sees the public address CloudBolt's traffic leaves
+    from, so private ones alone would still shut CloudBolt out.
+    https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation
+    """
+    networks, bad = [], []
+    for entry in re.split(r"[\s,;]+", str(text or "")):
+        if not entry:
+            continue
+        try:
+            network = ipaddress.IPv4Network(entry, strict=False)
+        except ValueError:
+            bad.append(entry)
+            continue
+        if network not in networks:
+            networks.append(network)
+    if bad:
+        raise GKEError(f"Not IPv4 addresses or CIDR ranges: {', '.join(bad)}. Use the form 203.0.113.7/32.")
+    if len(networks) > MAX_AUTHORIZED_NETWORKS:
+        raise GKEError(f"{len(networks)} networks are listed; GKE accepts at most {MAX_AUTHORIZED_NETWORKS}.")
+    if networks and not any(network.is_global for network in networks):
+        raise GKEError(f"{', '.join(map(str, networks))} holds no public address. List the public IP address "
+                       "CloudBolt's outbound traffic leaves from, not the appliance's private address.")
+    return [str(network) for network in networks]
 
 
 def environment_zones(env):
@@ -989,7 +1110,53 @@ POOL_FIELDS = [
     ("gke_pool_status", "Status", "STR", "Last node pool status GKE reported.", True),
     ("gke_pool_spot", "Spot VMs", "STR", "Whether the nodes are Spot VMs.", True),
     ("gke_pool_auto_upgrade", "Auto-upgrade", "STR", "Whether GKE upgrades the nodes automatically.", True),
+    ("gke_pool_schedule", "Power Schedule", "STR",
+     "Set while the cluster's power schedule holds the pool at zero nodes, with the size it returns to.", True),
 ]
+
+# Where the power schedule job (shared_modules/gke_power_schedule) keeps the
+# sizes and autoscaling settings of the node pools it scaled to zero, as JSON
+# on the cluster resource: {pool name: {"node_count": nodes per zone,
+# "total": nodes across zones, "autoscaling": NodePoolAutoscaling or None}}.
+SCHEDULE_SAVED_SIZES_FIELD = "gke_schedule_saved_sizes"
+
+
+def schedule_holds(resource):
+    """{pool name: saved entry} for the node pools the power schedule holds at zero; {} when none.
+
+    An entry exists from the moment a scheduled off saves a pool's size until
+    the scheduled on has restored it (or Scale GKE Node Pool replaced it).
+    """
+    try:
+        raw = resource.get_cf_values_as_dict().get(SCHEDULE_SAVED_SIZES_FIELD)
+        data = json.loads(raw) if raw else {}
+    except (TypeError, ValueError, AttributeError):
+        return {}
+    return {k: v for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
+
+
+def release_schedule_hold(resource, pool_name):
+    """Forget what the power schedule saved for a pool, because its size was chosen anew by hand.
+
+    Returns the dropped entry, or None when the schedule held nothing for the
+    pool. The next scheduled on then leaves the pool as it is.
+    """
+    holds = schedule_holds(resource)
+    entry = holds.pop(pool_name, None)
+    if entry is not None:
+        resource.set_value_for_custom_field(SCHEDULE_SAVED_SIZES_FIELD, json.dumps(holds))
+    return entry
+
+
+def describe_hold(held):
+    """'2 node(s) per zone' or 'autoscale 1-3 per zone' for a schedule_holds entry."""
+    autoscaling = (held or {}).get("autoscaling") or {}
+    if autoscaling.get("enabled"):
+        if autoscale_uses_totals(autoscaling):
+            return (f"autoscale {autoscaling.get('totalMinNodeCount', 0)}-{autoscaling.get('totalMaxNodeCount')} "
+                    "in total")
+        return f"autoscale {autoscaling.get('minNodeCount', 0)}-{autoscaling.get('maxNodeCount')} per zone"
+    return f"{(held or {}).get('node_count', 0)} node(s) per zone"
 
 
 def _ensure_fields(definitions):
@@ -1122,15 +1289,21 @@ def pool_zones(pool_json, cluster_json=None):
     return [str(z) for z in zones]
 
 
-def pool_values(pool_json, cluster_json=None, total_nodes=None):
+def pool_values(pool_json, cluster_json=None, total_nodes=None, held=None):
     """The POOL_FIELDS values for a node pool as nodePools.get returns it.
 
     ``total_nodes`` is the pool's current size (GKECluster.pool_sizes); without
     it the manual size falls back to initialNodeCount, the size at creation.
+    ``held`` is the pool's schedule_holds entry while the power schedule holds
+    it at zero: the scale method and autoscale limits then show what the pool
+    returns to (the schedule turns autoscaling off meanwhile), and Power
+    Schedule says so, so a scheduled off does not read as a changed pool.
     https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters.nodePools#NodePool
     """
     config = pool_json.get("config") or {}
     autoscaling = pool_json.get("autoscaling") or {}
+    if held and not autoscaling.get("enabled") and (held.get("autoscaling") or {}).get("enabled"):
+        autoscaling = held["autoscaling"]
     autoscale = bool(autoscaling.get("enabled"))
     total_limits = autoscale_uses_totals(autoscaling)
     zones = pool_zones(pool_json, cluster_json)
@@ -1154,6 +1327,8 @@ def pool_values(pool_json, cluster_json=None, total_nodes=None):
         "gke_pool_status": pool_json.get("status"),
         "gke_pool_spot": "Yes" if (config.get("spot") or config.get("preemptible")) else "No",
         "gke_pool_auto_upgrade": "Yes" if (pool_json.get("management") or {}).get("autoUpgrade") else "No",
+        "gke_pool_schedule": (f"Scaled to zero by the power schedule; returns to {describe_hold(held)}"
+                              if held else None),
     }
     if (cluster_json or {}).get("id"):
         values["gke_cluster_id"] = pool_identifier(cluster_json["id"], pool_json.get("name"))
@@ -1169,9 +1344,15 @@ def pool_identifier(cluster_id, pool_name):
     return f"{cluster_id}/nodePools/{pool_name}"
 
 
-def pool_label(pool_json, cluster_json=None, total_nodes=None):
-    """'default-pool (e2-standard-4, autoscale 1-3 per zone, 1.33.4-gke.1245000, RUNNING)' for dropdowns."""
+def pool_label(pool_json, cluster_json=None, total_nodes=None, held=None):
+    """'default-pool (e2-standard-4, autoscale 1-3 per zone, 1.33.4-gke.1245000, RUNNING)' for dropdowns.
+
+    With ``held`` (the pool's schedule_holds entry) the label says the power schedule holds the pool at zero."""
     values = pool_values(pool_json, cluster_json, total_nodes)
+    if held:
+        return (f"{values['gke_pool_name']} ({values['gke_pool_machine_type']}, held at zero by the power "
+                f"schedule, returns to {describe_hold(held)}, {values['gke_pool_version']}, "
+                f"{values['gke_pool_status']})")
     method = values["gke_pool_scale_method"]
     if method == "Autoscale":
         scale = f"autoscale {values['gke_pool_min_count']}-{values['gke_pool_max_count']} per zone"
@@ -1191,9 +1372,9 @@ def autoscale_uses_totals(autoscaling):
     return autoscaling.get("totalMinNodeCount") is not None or autoscaling.get("totalMaxNodeCount") is not None
 
 
-def stamp_pool(sub_resource, pool_json, cluster_json=None, total_nodes=None):
+def stamp_pool(sub_resource, pool_json, cluster_json=None, total_nodes=None, held=None):
     """Write the pool's values onto its sub-resource; a value GKE no longer reports is cleared."""
-    for key, value in pool_values(pool_json, cluster_json, total_nodes).items():
+    for key, value in pool_values(pool_json, cluster_json, total_nodes, held).items():
         sub_resource.set_value_for_custom_field(key, None if value in (None, "") else value, ignore_none_value=True)
     sub_resource.save()
 
@@ -1220,7 +1401,7 @@ def upsert_pool_sub_resource(resource, pool_json, cluster_json=None, total_nodes
             blueprint=resource.blueprint,
             lifecycle="ACTIVE",
         )
-    stamp_pool(sub, pool_json, cluster_json, total_nodes)
+    stamp_pool(sub, pool_json, cluster_json, total_nodes, schedule_holds(resource).get(name))
     return sub, created
 
 
@@ -1346,7 +1527,10 @@ class KubeClient:
         except requests.exceptions.SSLError as exc:
             raise GKEError(f"TLS verification of {self.server} against the cluster CA failed: {exc}")
         except requests.exceptions.RequestException as exc:
-            raise GKEError(f"Could not reach the Kubernetes API at {self.server}: {exc}")
+            raise GKEError(
+                f"Could not reach the Kubernetes API at {self.server}: {exc}. If the connection timed out, check "
+                "that the cluster's control plane authorized networks in Google Cloud include the public IP "
+                "address CloudBolt connects from.")
         if resp.status_code == 404 and allow_404:
             return None
         if resp.status_code not in ok:
