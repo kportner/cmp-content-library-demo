@@ -45,7 +45,6 @@
     ],
     "description": "Merges or replaces the tags on the Azure resource group.",
     "id": "OHK-nwcyoto7",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Update Tags",
     "resource_technologies": [],

@@ -30,7 +30,6 @@
     },
     "description": "Extends an EKS namespace landing zone's expiration date on the resource and the namespace annotation.",
     "id": "OHK-paad1c56",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Extend AWS EKS Namespace Expiration",
     "resource_technologies": [],

@@ -14,6 +14,7 @@
             "execute_in_parallel": false,
             "id": "BDI-leunwuwx",
             "name": "Deploy EKS Cluster",
+            "parameter_defaults": [],
             "rate": null,
             "run_on_scale_up": true,
             "show_on_order_form": true,
@@ -63,7 +64,7 @@
             "sequence": 0
         }
     ],
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-15",
     "management_actions": [
         {
             "dependencies": {

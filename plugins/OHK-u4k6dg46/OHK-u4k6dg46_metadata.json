@@ -20,25 +20,6 @@
             "value_pattern_string": null
         },
         {
-            "allow_multiple": true,
-            "available_all_servers": false,
-            "description": "CloudBolt groups that may order namespaces on this cluster. Leave empty to keep CloudBolt's default for new environments.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-v1iahtjv",
-            "label": "Entitled CloudBolt groups",
-            "name": "entitled_groups",
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": false,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "STR",
-            "value_pattern_string": null
-        },
-        {
             "allow_multiple": false,
             "available_all_servers": false,
             "description": "",
@@ -46,12 +27,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "security_groups_a245"
+                        "name": "security_groups_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -59,12 +40,12 @@
                 },
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "subnet_1_a245"
+                        "name": "subnet_1_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -72,12 +53,12 @@
                 },
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "k8s_version_a245"
+                        "name": "k8s_version_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -104,12 +85,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "k8s_version_a245"
+                        "name": "k8s_version_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -137,12 +118,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "security_groups_a245"
+                        "name": "security_groups_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -170,12 +151,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a245"
+                        "name": "env_id_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "subnet_1_a245"
+                        "name": "subnet_1_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -185,12 +166,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "subnet_1_a245"
+                        "name": "subnet_1_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "subnet_2_a245"
+                        "name": "subnet_2_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -217,12 +198,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "subnet_1_a245"
+                        "name": "subnet_1_a204"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "subnet_2_a245"
+                        "name": "subnet_2_a204"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -242,11 +223,29 @@
             "show_on_servers": false,
             "type": "STR",
             "value_pattern_string": null
+        },
+        {
+            "allow_multiple": true,
+            "available_all_servers": false,
+            "description": "CloudBolt groups that may order namespaces on this cluster. Leave empty to keep CloudBolt's default for new environments.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-v1iahtjv",
+            "label": "Entitled CloudBolt groups",
+            "name": "entitled_groups",
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": false,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
         }
     ],
     "description": "Creates an Amazon EKS cluster and its IAM cluster role in the chosen AWS environment, registers it as a CloudBolt Kubernetes container orchestrator, and stores the cluster details on the resource.",
     "id": "OHK-u4k6dg46",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Deploy EKS Cluster",
     "resource_technologies": [],

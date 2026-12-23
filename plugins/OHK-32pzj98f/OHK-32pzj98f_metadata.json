@@ -165,13 +165,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-4yw92b8x",
-            "shared_modules/SHM-kephq8iq"
+            "shared_modules/SHM-kephq8iq",
+            "shared_modules/SHM-4yw92b8x"
         ]
     },
     "description": "Creates a namespace with a tiered ResourceQuota, default container limits, and the chosen ingress and egress NetworkPolicies on an existing GKE cluster, then pins a CloudBolt environment to it, entitles the ordering group, and grants Google principals namespace-scoped Kubernetes RBAC access.",
     "id": "OHK-32pzj98f",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-21",
     "max_retries": 0,
     "name": "GKE Namespace",
     "resource_technologies": [],

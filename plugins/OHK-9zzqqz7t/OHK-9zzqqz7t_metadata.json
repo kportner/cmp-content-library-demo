@@ -65,12 +65,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "openshift_subject_kind_a329"
+                        "name": "openshift_subject_kind_a419"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "openshift_subject_name_a329"
+                        "name": "openshift_subject_name_a419"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -97,12 +97,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "openshift_subject_kind_a329"
+                        "name": "openshift_subject_kind_a419"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "openshift_subject_name_a329"
+                        "name": "openshift_subject_name_a419"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -138,7 +138,6 @@
     },
     "description": "Grants or revokes team access to a landing-zone project through CloudBolt group entitlement or an OpenShift role binding.",
     "id": "OHK-9zzqqz7t",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Manage Team Access",
     "resource_technologies": [],

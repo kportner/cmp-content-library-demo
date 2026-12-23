@@ -6,7 +6,6 @@
     },
     "description": "Deletes the Azure deployment stack behind the resource and the resources it manages.",
     "id": "OHK-t2gs5caq",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Teardown Bicep Deployment",
     "resource_technologies": [],

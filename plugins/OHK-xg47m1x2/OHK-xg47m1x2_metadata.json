@@ -45,13 +45,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-4yw92b8x",
-            "shared_modules/SHM-kephq8iq"
+            "shared_modules/SHM-kephq8iq",
+            "shared_modules/SHM-4yw92b8x"
         ]
     },
     "description": "Moves a GKE namespace landing zone to a different size tier after approval and mirrors the new quota into its environment.",
     "id": "OHK-xg47m1x2",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-21",
     "max_retries": 0,
     "name": "Request GKE Namespace Quota Change",
     "resource_technologies": [],
