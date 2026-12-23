@@ -3,17 +3,152 @@
         {
             "allow_multiple": false,
             "available_all_servers": false,
-            "description": "Google users, groups, or service accounts bound to cluster-admin, comma-separated: user:EMAIL, group:EMAIL, or serviceAccount:EMAIL. Groups need the RBAC Security Group.",
+            "description": "Name of the GKE cluster: up to 40 lowercase letters, digits, and hyphens, starting with a letter and ending with a letter or digit.",
             "field_dependency_controlling_set": [],
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-g4xvpfcl",
-            "label": "Cluster Admin Principals",
-            "name": "gke_admin_principals",
-            "placeholder": "user:alice@example.com",
+            "id": "CF-v0rrcxue",
+            "label": "Cluster Name",
+            "maximum": "40.00",
+            "minimum": "1.00",
+            "name": "gke_cluster_name",
+            "placeholder": null,
+            "regex_constraint": "^[a-z]([-a-z0-9]{0,38}[a-z0-9])?$",
             "relevant_osfamilies": [],
-            "required": false,
+            "required": true,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "description": "GCP environment (project) to create the cluster in.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_region_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                },
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_subnetwork_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                },
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_kubernetes_version_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                },
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_machine_type_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                }
+            ],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-siu3oly4",
+            "label": "Environment",
+            "name": "gke_env_id",
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": true,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "description": "Region of the cluster, from the zones the environment offers.",
+            "field_dependency_controlling_set": [
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_region_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                }
+            ],
+            "field_dependency_dependent_set": [
+                {
+                    "controlling-field": {
+                        "name": "gke_region_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_subnetwork_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                },
+                {
+                    "controlling-field": {
+                        "name": "gke_region_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_kubernetes_version_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                }
+            ],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-yxu1lbma",
+            "label": "Region",
+            "name": "gke_region",
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": true,
             "show_as_attribute": false,
             "show_on_servers": false,
             "type": "STR",
@@ -41,17 +176,63 @@
         {
             "allow_multiple": false,
             "available_all_servers": false,
+            "description": "VPC subnetwork in the region; GKE adds the Pod and Service ranges to it. Shared VPC subnetworks the environment's handler may use are listed too.",
+            "field_dependency_controlling_set": [
+                {
+                    "controlling-field": {
+                        "name": "gke_env_id_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_subnetwork_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                },
+                {
+                    "controlling-field": {
+                        "name": "gke_region_a1"
+                    },
+                    "custom-field-options": [],
+                    "dependency-type": "REGENOPTIONS",
+                    "dependent-field": {
+                        "name": "gke_subnetwork_a1"
+                    },
+                    "maximum": null,
+                    "minimum": null,
+                    "regex": ""
+                }
+            ],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-5kibp6hv",
+            "label": "Subnetwork",
+            "name": "gke_subnetwork",
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": true,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
             "description": "Channel GKE uses to upgrade the control plane and nodes automatically.",
             "field_dependency_controlling_set": [],
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "gke_channel_a306"
+                        "name": "gke_channel_a1"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
+                        "name": "gke_kubernetes_version_a1"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -74,148 +255,16 @@
         {
             "allow_multiple": false,
             "available_all_servers": false,
-            "description": "Name of the GKE cluster: up to 40 lowercase letters, digits, and hyphens, starting with a letter and ending with a letter or digit.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-v0rrcxue",
-            "label": "Cluster Name",
-            "maximum": "40.00",
-            "minimum": "1.00",
-            "name": "gke_cluster_name",
-            "placeholder": null,
-            "regex_constraint": "^[a-z]([-a-z0-9]{0,38}[a-z0-9])?$",
-            "relevant_osfamilies": [],
-            "required": true,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "STR",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
-            "description": "Give the nodes internal IP addresses only; they then need Cloud NAT to reach the internet. CloudBolt still needs to reach the control plane endpoint.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-id65m06u",
-            "label": "Private Nodes",
-            "name": "gke_enable_private_nodes",
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": false,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "BOOL",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": true,
-            "available_all_servers": false,
-            "description": "CloudBolt groups that may order namespaces on the cluster. They replace the Unassigned placeholder on the cluster's environment; leave empty to entitle groups later on the cluster's Groups tab.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-hhvg345y",
-            "label": "Entitled CloudBolt Groups",
-            "name": "gke_entitled_groups",
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": false,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "STR",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
-            "description": "GCP environment (project) to create the cluster in.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_region_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                },
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_subnetwork_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                },
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                },
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_machine_type_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                }
-            ],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-siu3oly4",
-            "label": "Environment",
-            "name": "gke_env_id",
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": true,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "STR",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
             "description": "Initial version: the channel's default, or another version the channel offers in the region.",
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "gke_env_id_a306"
+                        "name": "gke_env_id_a1"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
+                        "name": "gke_kubernetes_version_a1"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -223,12 +272,12 @@
                 },
                 {
                     "controlling-field": {
-                        "name": "gke_region_a306"
+                        "name": "gke_region_a1"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
+                        "name": "gke_kubernetes_version_a1"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -236,12 +285,12 @@
                 },
                 {
                     "controlling-field": {
-                        "name": "gke_channel_a306"
+                        "name": "gke_channel_a1"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
+                        "name": "gke_kubernetes_version_a1"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -269,12 +318,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "gke_env_id_a306"
+                        "name": "gke_env_id_a1"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "gke_machine_type_a306"
+                        "name": "gke_machine_type_a1"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -293,27 +342,6 @@
             "show_as_attribute": false,
             "show_on_servers": false,
             "type": "STR",
-            "value_pattern_string": null
-        },
-        {
-            "allow_multiple": false,
-            "available_all_servers": false,
-            "description": "When greater than Nodes per Zone, the cluster autoscaler may grow the default node pool up to this many nodes in each zone.",
-            "field_dependency_controlling_set": [],
-            "field_dependency_dependent_set": [],
-            "global_options": [],
-            "hide_if_default_value": false,
-            "id": "CF-xoqz587q",
-            "label": "Autoscale Maximum (per zone)",
-            "maximum": "1000.00",
-            "minimum": "0.00",
-            "name": "gke_max_node_count",
-            "placeholder": null,
-            "relevant_osfamilies": [],
-            "required": false,
-            "show_as_attribute": false,
-            "show_on_servers": false,
-            "type": "INT",
             "value_pattern_string": null
         },
         {
@@ -340,58 +368,76 @@
         {
             "allow_multiple": false,
             "available_all_servers": false,
-            "description": "Region of the cluster, from the zones the environment offers.",
-            "field_dependency_controlling_set": [
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_region_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                }
-            ],
-            "field_dependency_dependent_set": [
-                {
-                    "controlling-field": {
-                        "name": "gke_region_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_subnetwork_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                },
-                {
-                    "controlling-field": {
-                        "name": "gke_region_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_kubernetes_version_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                }
-            ],
+            "description": "When greater than Nodes per Zone, the cluster autoscaler may grow the default node pool up to this many nodes in each zone.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-yxu1lbma",
-            "label": "Region",
-            "name": "gke_region",
+            "id": "CF-xoqz587q",
+            "label": "Autoscale Maximum (per zone)",
+            "maximum": "1000.00",
+            "minimum": "0.00",
+            "name": "gke_max_node_count",
             "placeholder": null,
             "relevant_osfamilies": [],
-            "required": true,
+            "required": false,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "INT",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "description": "Give the nodes internal IP addresses only; they then need Cloud NAT to reach the internet. CloudBolt still needs to reach the control plane endpoint.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-id65m06u",
+            "label": "Private Nodes",
+            "name": "gke_enable_private_nodes",
+            "placeholder": null,
+            "relevant_osfamilies": [],
+            "required": false,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "BOOL",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "description": "Public IPv4 addresses or CIDR ranges that may reach the cluster's control plane, comma-separated. Must include the address CloudBolt connects from. An administrator normally sets this as the build item's default, which takes the field off the order form.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": true,
+            "id": "CF-n7wq2kzd",
+            "label": "Control Plane Authorized Networks",
+            "name": "gke_authorized_networks",
+            "placeholder": "203.0.113.7/32",
+            "relevant_osfamilies": [],
+            "required": false,
+            "show_as_attribute": false,
+            "show_on_servers": false,
+            "type": "STR",
+            "value_pattern_string": null
+        },
+        {
+            "allow_multiple": false,
+            "available_all_servers": false,
+            "description": "Google users, groups, or service accounts bound to cluster-admin, comma-separated: user:EMAIL, group:EMAIL, or serviceAccount:EMAIL. Groups need the RBAC Security Group.",
+            "field_dependency_controlling_set": [],
+            "field_dependency_dependent_set": [],
+            "global_options": [],
+            "hide_if_default_value": false,
+            "id": "CF-g4xvpfcl",
+            "label": "Cluster Admin Principals",
+            "name": "gke_admin_principals",
+            "placeholder": "user:alice@example.com",
+            "relevant_osfamilies": [],
+            "required": false,
             "show_as_attribute": false,
             "show_on_servers": false,
             "type": "STR",
@@ -417,46 +463,19 @@
             "value_pattern_string": null
         },
         {
-            "allow_multiple": false,
+            "allow_multiple": true,
             "available_all_servers": false,
-            "description": "VPC subnetwork in the region; GKE adds the Pod and Service ranges to it. Shared VPC subnetworks the environment's handler may use are listed too.",
-            "field_dependency_controlling_set": [
-                {
-                    "controlling-field": {
-                        "name": "gke_env_id_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_subnetwork_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                },
-                {
-                    "controlling-field": {
-                        "name": "gke_region_a306"
-                    },
-                    "custom-field-options": [],
-                    "dependency-type": "REGENOPTIONS",
-                    "dependent-field": {
-                        "name": "gke_subnetwork_a306"
-                    },
-                    "maximum": null,
-                    "minimum": null,
-                    "regex": ""
-                }
-            ],
+            "description": "CloudBolt groups that may order namespaces on the cluster. They replace the Unassigned placeholder on the cluster's environment; leave empty to entitle groups later on the cluster's Groups tab.",
+            "field_dependency_controlling_set": [],
             "field_dependency_dependent_set": [],
             "global_options": [],
             "hide_if_default_value": false,
-            "id": "CF-5kibp6hv",
-            "label": "Subnetwork",
-            "name": "gke_subnetwork",
+            "id": "CF-hhvg345y",
+            "label": "Entitled CloudBolt Groups",
+            "name": "gke_entitled_groups",
             "placeholder": null,
             "relevant_osfamilies": [],
-            "required": true,
+            "required": false,
             "show_as_attribute": false,
             "show_on_servers": false,
             "type": "STR",
@@ -475,18 +494,20 @@
         "gke_node_count",
         "gke_max_node_count",
         "gke_enable_private_nodes",
+        "gke_authorized_networks",
         "gke_admin_principals",
         "gke_security_group",
         "gke_entitled_groups"
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-4yw92b8x"
+            "shared_modules/SHM-4yw92b8x",
+            "shared_modules/SHM-uvuwh2u4"
         ]
     },
     "description": "Creates a GKE Standard cluster with Dataplane V2, Workload Identity Federation, and a release channel, registers it as a CloudBolt Kubernetes container orchestrator, and records its node pools.",
     "id": "OHK-shr5y3i6",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-12-23",
     "max_retries": 0,
     "name": "GKE Cluster Build",
     "resource_technologies": [],

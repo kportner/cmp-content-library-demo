@@ -1,35 +1,50 @@
 # Google Kubernetes Engine
 
-Creates a GKE Standard cluster in a GCP environment the ordering group can use. The cluster follows Google's hardening guidance for a shared cluster: a release channel that upgrades the control plane and nodes, VPC-native networking, GKE Dataplane V2 (which enforces Kubernetes network policies), Workload Identity Federation for GKE, Shielded GKE nodes on Container-Optimized OS with auto-upgrade and auto-repair, and no legacy ABAC or client certificate. The build registers the cluster in CloudBolt as a Kubernetes container orchestrator with its own environment and records each node pool as a GKE Node Pool sub-resource. Day-2 actions manage node pools, the cluster's Kubernetes version, namespace landing zones, and the CloudBolt groups that may order namespaces on the cluster.
+Creates a GKE Standard cluster in a GCP environment the ordering group can use. The cluster follows Google's hardening guidance for a shared cluster: a release channel that upgrades the control plane and nodes, VPC-native networking, GKE Dataplane V2 (which enforces Kubernetes network policies), Workload Identity Federation for GKE, Shielded GKE nodes on Container-Optimized OS with auto-upgrade and auto-repair, a control plane only listed networks can reach, and no legacy ABAC or client certificate. The build registers the cluster in CloudBolt as a Kubernetes container orchestrator with its own environment and records each node pool as a GKE Node Pool sub-resource; a second build item checks the cluster baseline (add-ons, Workload Identity, node auto-repair, default StorageClass). Day-2 actions manage node pools, the baseline, the cluster's Kubernetes version, namespace landing zones, and the CloudBolt groups that may order namespaces on the cluster. A power schedule on the cluster scales its node pools to zero off hours. Teardown also removes the load balancer Services and the persistent disks the cluster provisioned.
 
 ## Contents
 | Role | ID | Name |
 |---|---|---|
 | Build | OHK-shr5y3i6 | GKE Cluster Build |
+| Build | OHK-7u62sky9 | Apply Cluster Baseline (plugin Apply GKE Cluster Baseline (Build)) |
+| Build | OHK-8mtfn5x1 | Install StormForge Agent |
 | Teardown | OHK-y9wx9bga | GKE Cluster Teardown |
+| Teardown | OHK-vdr6oo2z | Remove from StormForge |
 | Discovery | OHK-6l86xugc | GKE Cluster Discovery |
 | Shared module | SHM-4yw92b8x | gcp_gke |
+| Shared module | [SHM-h95djet7](../../shared_modules/SHM-h95djet7/) | gke_baseline (baseline, load balancer and disk cleanup) |
+| Shared module | [SHM-afng2znd](../../shared_modules/SHM-afng2znd/) | gke_power_schedule |
+| Shared module | [SHM-uvuwh2u4](../../shared_modules/SHM-uvuwh2u4/) | cluster_power_schedule (applies a power schedule chosen on the order form) |
+| Shared module | SHM-2fd3bhsz | stormforge |
 | Day-2 action | RSA-hg13ra5x | Add GKE Node Pool (hook OHK-aaltlvmb) |
 | Day-2 action | RSA-afixcgmf | List GKE Node Pools (hook OHK-niw4hc9m) |
 | Day-2 action | RSA-vz9sbjto | Scale GKE Node Pool (hook OHK-m0s3j1ax) |
+| Day-2 action | RSA-nib6yl59 | Set GKE Node Pool Power Schedule Policy (hook OHK-wgv5b57s) |
 | Day-2 action | RSA-gpa7ywnn | Upgrade GKE Node Pool (hook OHK-2rpjqm7u) |
 | Day-2 action | RSA-kfd31bur | Delete GKE Node Pool (hook OHK-qxdrryt6) |
 | Day-2 action | RSA-wlihlt2z | Upgrade GKE Version (hook OHK-91bx99mg) |
 | Day-2 action | RSA-yrnl5j6j | Create GKE Namespace (hook OHK-cco2r73h, shared module SHM-kephq8iq) |
 | Day-2 action | RSA-gqwszlzf | Manage GKE Cluster Groups (hook OHK-m8iwylq8) |
-| UI extension | [XUI-8egdz3e9](../../extensions/XUI-8egdz3e9/) | Google GKE Cluster tabs (Cluster, Node pools, Workloads, Groups) |
+| Day-2 action | [RSA-laab6zzf](../../resource_actions/RSA-laab6zzf/) | Apply GKE Cluster Baseline (hook OHK-u2n5xgmq) |
+| Day-2 action | RSA-76jmctg6 | Install or Upgrade StormForge Agent (hook OHK-kxxla7cn) |
+| Day-2 action | RSA-d3y9kiq0 | Set StormForge Cluster Defaults (hook OHK-nq6rrjxm) |
+| Recurring job | [RJB-e2hzhbyx](../../recurring_jobs/RJB-e2hzhbyx/) | Scale GKE Node Pools on Power Schedule (hook OHK-k5dwomc6) |
+| UI extension | [XUI-8egdz3e9](../../extensions/XUI-8egdz3e9/) | Google GKE Cluster tabs (Cluster, Node pools, Workloads, Groups, Power Schedule) |
 
-Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups (optional).
+Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release Channel, Kubernetes Version, Machine Type, Nodes per Zone (required), and Autoscale Maximum, Private Nodes, Cluster Admin Principals, RBAC Security Group, Entitled CloudBolt Groups, Power Schedule (optional). Control Plane Authorized Networks also shows until an administrator sets its default (see Control plane access below).
 
 ## Prerequisites
 - A GCP resource handler with at least one environment whose zone (`gcp_zone`) and machine type (`gcp_node_size`) options are imported. Region lists the regions of the environment's zones, Machine Type its x86 general-purpose and compute-optimized machine types (accelerator, memory-optimized, Arm, and shared-core types are left out). The order form lists environments, not handlers.
 - The handler's identity needs Kubernetes Engine Admin (`roles/container.admin`) on the environment's project: it creates clusters and node pools, and creates the cluster-admin binding for CloudBolt's ServiceAccount inside each cluster. It also needs `compute.subnetworks.list` and `compute.subnetworks.use` on the subnetwork's project (a Shared VPC host project additionally needs the roles GKE documents for Shared VPC), and `iam.serviceAccounts.actAs` on the node service account (the Compute Engine default service account).
-- The appliance reaches the cluster's control plane endpoint over HTTPS.
+- For teardown and the power schedule the handler's identity also needs, on the cluster's project: Compute Storage Admin (`roles/compute.storageAdmin`, or `compute.disks.get` and `compute.disks.delete`) to delete the persistent disks the cluster provisioned, and Compute Viewer (`roles/compute.viewer`) for `compute.instanceGroupManagers.get` (node pool sizes), `compute.forwardingRules.list` and `compute.globalForwardingRules.list` (the leftover load balancer check). Without the disk permissions teardown ends in a warning and leaves the disks.
+- You know the public IP address CloudBolt connects from (see Control plane access below), and the appliance may open HTTPS connections to Google Cloud public addresses.
 
 ## Setup
 1. Sync the repo, then restart CloudBolt (the job engine and the web server): every plugin here imports the `gcp_gke` shared module, which running processes cache.
 2. Entitle the ordering groups to the GCP environments. `any_group_can_deploy` is true, so every group may order the blueprint itself.
 3. Choose who may order namespaces on a cluster with Entitled CloudBolt Groups on the order form, or later on the cluster's Groups tab (Manage GKE Cluster Groups); no environment administrator is needed. Both change the groups of the cluster's `Resource-<cluster> Environment#<location>` environment. On an appliance that restricts new environments, that environment starts in the Unassigned group, and no group sees the cluster until groups are entitled or all groups are allowed.
+4. Set the default for Control Plane Authorized Networks on the GKE Cluster Build item, as Control plane access below describes. Until then the order form asks for it, and an order that leaves it empty fails.
+5. Optional: enable StormForge, as StormForge below describes.
 
 ## Notes
 - A regional cluster runs the control plane and nodes in several zones of the region; a zonal cluster runs in the first of the region's zones the environment offers. Node counts are per zone, so a regional cluster's default pool runs Nodes per Zone in each of its zones. When Autoscale Maximum is greater, the cluster autoscaler runs between the two per zone.
@@ -42,8 +57,47 @@ Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release
 - Node pools are GKE Node Pool sub-resources of the cluster. Every node pool action reads the pools from GKE, so stale sub-resources never block an action; List GKE Node Pools refreshes the sub-resources (node counts come from the pools' managed instance groups) and the cluster's details, and registers the orchestrator when the cluster has none. Deleting a node pool sub-resource in CloudBolt only removes a record whose pool GKE no longer has; delete a live pool with Delete GKE Node Pool, which keeps the cluster's last pool. Scale GKE Node Pool keeps at least one node per zone in the last pool, and sets per-zone autoscaling limits even on a pool that had whole-pool limits.
 - Upgrade GKE Version offers the versions the release channel accepts above the cluster's version, one minor version at a time. "Control plane and all node pools" upgrades the control plane, then each node pool behind it; "Control plane only" leaves the pools for Upgrade GKE Node Pool or for the release channel's own node upgrades.
 - GKE manages add-on versions itself, so there is no counterpart to the EKS Update Add-on action.
+- Cluster baseline. GKE itself runs what EKS installs as add-ons for pod networking, kube-proxy (Dataplane V2 replaces it), cluster DNS, the metrics server, and the node problem detector (built into the node images). The create request names the rest instead of relying on GKE's defaults: the Compute Engine persistent disk CSI driver, HTTP load balancing, horizontal Pod autoscaling, the workload pool, the GKE metadata server and auto-repair on every node pool (Add GKE Node Pool sends the same node settings). After the cluster build, Apply Cluster Baseline reads the running cluster, closes any gap, and makes `standard-rwo` (balanced persistent disk, CSI) the default StorageClass when the cluster has no default or only the in-tree one; a problem is only a warning (the order ends "Completed with warnings"). Apply GKE Cluster Baseline runs the same check later, for example on a discovered cluster; it moves existing node pools to the GKE metadata server only when "Move node pools to the GKE metadata server" is checked, because that can disrupt running workloads. Dataplane V2 can only be chosen when a cluster is created. The Cluster tab lists each baseline item with its state.
+- Power schedule. Paint on and off times on the order form's optional Power Schedule grid, or set them later on the cluster's Power Schedule tab (CloudBolt's own schedule dialog); the build turns an ordered schedule into the resource's own. The recurring job Scale GKE Node Pools on Power Schedule ([RJB-e2hzhbyx](../../recurring_jobs/RJB-e2hzhbyx/)) runs every 15 minutes: at an off time it turns each node pool's autoscaling off and resizes the pool to zero, and at the next on time it restores the saved nodes per zone and autoscaling settings. GKE has no cluster stop, so the GKE cluster management fee, persistent disks, load balancers and reserved IP addresses keep billing while the nodes are off. Node pool records and discovery show a held pool as "Scaled to zero by the power schedule" with the size it returns to; nothing is retired. Scale GKE Node Pool on a held pool goes ahead and replaces the saved size. Each node pool has a power schedule policy, Follow cluster schedule (the default) or Always on, set with Set GKE Node Pool Power Schedule Policy or the Power Schedule Policy input of Add GKE Node Pool; the schedule never scales an Always on pool down, and switching a pool to Always on restores it at once if the schedule holds it at zero. Switching to Follow takes effect at the next scheduled off. Clusters with node auto-provisioning are not supported.
 - Manage GKE Cluster Groups adds or removes groups on the cluster's environment, or removes them all (Allow all groups). An environment with no groups is unconstrained: every group may order namespaces on the cluster. Removing the last group has the same effect; CloudBolt's Unassigned placeholder is never put back. Subgroups inherit the environment, the environment's history records each change, and namespaces already ordered keep their own environments.
 - Create GKE Namespace is the platform-admin path to a namespace landing zone: it builds the namespace exactly as the GKE Namespace blueprint ([BP-c9ca1i3z](../BP-c9ca1i3z/)) does and files it as a resource of that blueprint owned by the chosen group.
-- Teardown refuses while namespace landing zones remain on the cluster, naming them and their groups. It then deletes the cluster (GKE removes its node pools and nodes), the CloudBolt orchestrator and its environments, and the node pool sub-resources.
+- Teardown refuses while namespace landing zones remain on the cluster, naming them and their groups. It then deletes the cluster's `type: LoadBalancer` Services and waits up to five minutes for Kubernetes to remove their load balancers, lists the persistent disks behind the cluster's PersistentVolumes, deletes the cluster (GKE removes its node pools and nodes but keeps the disks), deletes the disks Kubernetes would delete (dynamically provisioned, reclaim policy Delete), then removes the CloudBolt orchestrator and its environments and the node pool sub-resources. A disk is deleted only when it is in the cluster's project, attached to nothing, and its description (written by the CSI driver) names the PersistentVolume and claim; any other is left and named, as are disks with reclaim policy Retain or created by hand. If the Kubernetes API cannot be read (a private control plane the appliance cannot reach), a Service is still present after the wait, a forwarding rule still uses a deleted Service's address, or a disk cannot be deleted, teardown still finishes and ends with a warning listing what was left in Google Cloud. Load balancers created by Ingress or Gateway objects are left to GKE's own cleanup. If the cluster delete fails, no disk is deleted.
 - Discovery returns every GKE cluster in the projects of the GCP environments, matched by GKE's cluster ID, and the node pools of the clusters CloudBolt already tracks; new clusters land in the Unassigned group. It registers or refreshes each running cluster's orchestrator, recovers a resource whose build failed after GKE created the cluster, and leaves a cluster whose build is still running alone.
 - Discovery retires a cluster or node pool only on proof: the listing that should hold it succeeded without it and a direct GET answers 404 (a pool goes with its cluster). A project a handler cannot list, a location GKE could not list, or a job running on the resource leaves it unchanged. Keep `auto_historical_resources` off.
+- After the cluster build, Install StormForge Agent installs the StormForge agent with Helm in a short-lived Job and registers the cluster with StormForge; a problem is only a warning. Install or Upgrade StormForge Agent retries, upgrades or reinstalls it, and teardown removes the cluster from StormForge after deleting it. See StormForge below.
+
+## Control plane access
+CloudBolt connects to each new cluster's Kubernetes API over its public IP address. The build limits that address to the networks in the GKE Cluster Build item's Control Plane Authorized Networks input (GKE's control plane authorized networks) and refuses other Google Cloud customers' addresses. An order stops before creating anything when the input is empty, not valid, or holds only private addresses.
+
+To set it, as a CloudBolt administrator:
+1. Find the public IP address the appliance's outbound traffic leaves from. On the appliance, run:
+   ```
+   curl -4 https://checkip.amazonaws.com
+   ```
+   Confirm the answer with your network team: traffic to Google may leave through a proxy or one of several NAT addresses, and then every one of those addresses must be listed. The appliance's own private address does not work.
+2. If the blueprint is read-only because it is synced from a repository, set **Remote Content Mode** to "Enable editing remote content from repositories" under **Resource management** on the admin **Miscellaneous settings** page. You can set it back after the next step.
+3. On this blueprint, edit the **GKE Cluster Build** item and enter the address in "Default value for Control Plane Authorized Networks", for example `203.0.113.7/32`. Separate several with commas, up to 50 IPv4 addresses or CIDR ranges.
+
+Once the default is set, the field no longer shows on the order form and every order uses the default, in every GCP environment. A later sync of the repository keeps it. To let the people ordering see and change the list, clear "Hide from user when a default value is set" on the plugin's input; what they enter replaces the default, so it must still include CloudBolt's address. Hiding the field is not an access control: an order placed through the API may still send its own list.
+
+Also list the networks of anyone who runs `kubectl` against the clusters and of CI/CD runners that deploy to them; IAM roles alone no longer let them in.
+
+- The list applies when a cluster is created. After changing the default, for example because the appliance's address changed, also update existing clusters: in Google Cloud, edit the cluster's control plane authorized networks.
+- If an order fails because CloudBolt cannot reach the Kubernetes API, correct the cluster's authorized networks in Google Cloud, then run List GKE Node Pools, which retries the registration.
+- A Google Cloud organization policy that allows only the DNS-based endpoint (`container.managed.enableControlPlaneDNSOnlyAccess`) is not supported, because CloudBolt connects by IP address.
+
+## StormForge
+StormForge is optional. Without the connection info below, the build skips the agent install without a warning.
+
+1. Create a credential with the StormForge CLI; the output holds the client ID and secret:
+   ```
+   stormforge login
+   stormforge auth create cloudbolt-cmp -o json
+   ```
+2. In **Admin > Connection Info**, add a connection info named `StormForge`: IP/Hostname is your StormForge API host (for example `api.stormforge.io`), Username the client ID, Password the client secret.
+3. Allow HTTPS from the appliance to the API host and `registry.stormforge.io`, and from each cluster to the API host, its ingest host (`in.stormforge.io`), `registry.stormforge.io`, `quay.io` and Docker Hub (`registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`).
+4. Optional: set `stormforge_proxy_url`, `stormforge_no_proxy` or `stormforge_helm_image` (a Helm 4 image in your own registry) on the GCP environment. The first install creates these parameters.
+
+- Every cluster's agent uses this one credential, stored in the Secret `stormforge-system/stormforge-auth`. Anyone who can read that Secret on one cluster can act on every cluster in your StormForge organization. After changing the credential, run Install or Upgrade StormForge Agent on each cluster.
+- Helm runs in the cluster under a temporary ServiceAccount bound to `cluster-admin`, which CloudBolt removes when Helm finishes.
+- The agent needs ready nodes. StormForge charts cannot be downgraded.

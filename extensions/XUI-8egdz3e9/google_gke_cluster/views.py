@@ -76,14 +76,17 @@ Vendor API references (each call site cites its own page):
 """
 
 import importlib
+import inspect
 import re
+import threading
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
@@ -108,6 +111,8 @@ TEMPLATES = "google_gke_cluster/templates/"
 # modules, imported lazily by _gke() and _gke_namespace().
 SHARED_MODULE = "shared_modules.gcp_gke"
 NAMESPACE_MODULE = "shared_modules.gke_namespace"
+# Holds the node pool power schedule policy (follow or always_on); SHM-uvuwh2u4.
+POLICY_MODULE = "shared_modules.cluster_power_schedule"
 
 # Viewing the tabs needs VIEW_PERMISSION on the resource. Every button maps
 # to a resource action and is shown only when resource_action_permitted
@@ -124,10 +129,20 @@ ACTION_SCALE_POOL = "Scale GKE Node Pool"
 ACTION_UPGRADE_POOL = "Upgrade GKE Node Pool"
 ACTION_CREATE_NAMESPACE = "Create GKE Namespace"
 ACTION_MANAGE_GROUPS = "Manage GKE Cluster Groups"
+ACTION_APPLY_BASELINE = "Apply GKE Cluster Baseline"
 # ...and of the GKE Namespace blueprint.
 ACTION_MANAGE_NAMESPACE_ACCESS = "Manage GKE Namespace Access"
 ACTION_MANAGE_PIPELINE_IDENTITY = "Manage GKE Namespace Pipeline Identity"
 ACTION_REQUEST_QUOTA_CHANGE = "Request GKE Namespace Quota Change"
+
+# CloudBolt's own permissions for a resource's power schedule, and the URL
+# name of the stock dialog that edits it (resources/views.py
+# resource_edit_power_schedule). The dialog needs no servers on the resource.
+PERM_VIEW_POWER_SCHEDULE = "resource.view_power_schedule"
+PERM_MANAGE_POWER_SCHEDULE = "resource.manage_power_schedule"
+EDIT_POWER_SCHEDULE_URL = "resource_edit_power_schedule"
+# Name of the recurring job that applies the schedule to the node pools.
+POWER_SCHEDULE_JOB = "Scale GKE Node Pools on Power Schedule"
 
 # Custom fields that mark the resources the tabs belong on.
 CLUSTER_MARKER_FIELD = "gke_cluster_name"
@@ -522,6 +537,48 @@ def _features(data):
     ]
 
 
+BASELINE_STATES = ("ok", "managed", "attention", "unknown")
+
+
+def _baseline_rows(resource, cluster_json, pools):
+    """Rows of the gke_baseline shared module's baseline_overview for the
+    Cluster baseline card, or [] when the module (or the function) is not on
+    this CloudBolt or the read fails.
+
+    Imported here so the tab behaves as before on an appliance without the
+    module or its Apply GKE Cluster Baseline action. The module is handed the
+    cluster the panel already read, so Google Cloud is not read twice; it reads
+    the cluster API itself (default StorageClass, metrics-server), which is
+    why this runs in the asynchronous panel."""
+    try:
+        from shared_modules.gke_baseline import baseline_overview
+    except ImportError:
+        return []
+    except Exception:
+        # A half-synced or broken module must never fail the panel.
+        logger.warning("The gke_baseline shared module could not be imported", exc_info=True)
+        return []
+    try:
+        overview = baseline_overview(resource, cluster_json=cluster_json, pools=pools, kube=True) or []
+    except Exception:
+        logger.exception("Cluster baseline overview failed for resource %s", resource.id)
+        return []
+    rows = []
+    for item in overview:
+        name = item.get("name") or ""
+        if not name:
+            continue
+        state = item.get("state")
+        rows.append({
+            "key": item.get("key") or "",
+            "name": name,
+            "state": state if state in BASELINE_STATES else "unknown",
+            "detail": item.get("detail") or "",
+            "fixable": bool(item.get("fixable")),
+        })
+    return rows
+
+
 def _cluster_context(resource, profile):
     gke = _gke()
     cluster = gke.cluster_for_resource(resource)
@@ -553,7 +610,9 @@ def _cluster_context(resource, profile):
     upgrade_url = _action_url(profile, resource, ACTION_UPGRADE_VERSION)
 
     ip_policy = data.get("ipAllocationPolicy") or {}
-    authorized = data.get("masterAuthorizedNetworksConfig") or {}
+    # ipEndpointsConfig.authorizedNetworksConfig replaces the deprecated masterAuthorizedNetworksConfig.
+    authorized = ((endpoints_config.get("ipEndpointsConfig") or {}).get("authorizedNetworksConfig")
+                  or data.get("masterAuthorizedNetworksConfig") or {})
     groups_config = data.get("authenticatorGroupsConfig") or {}
     binauthz = data.get("binaryAuthorization") or {}
     binauthz_mode = binauthz.get("evaluationMode") or ("PROJECT_SINGLETON_POLICY_ENFORCE"
@@ -562,7 +621,15 @@ def _cluster_context(resource, profile):
     conditions = [c.get("message") or c.get("canonicalCode") or c.get("code") or ""
                   for c in data.get("conditions") or []]
 
+    baseline = _baseline_rows(resource, data, pools)
+    baseline_apply_url = _action_url(profile, resource, ACTION_APPLY_BASELINE) if baseline else ""
+    needs_baseline = any(r["state"] == "attention" and r["fixable"] for r in baseline)
+
     return {
+        "baseline": baseline,
+        "baseline_apply_url": baseline_apply_url if needs_baseline else "",
+        "baseline_hint": needs_baseline and not baseline_apply_url,
+        "baseline_action": ACTION_APPLY_BASELINE,
         "cluster": {
             "status": _status_pill(data.get("status")),
             "status_message": data.get("statusMessage") or "",
@@ -697,6 +764,37 @@ def _nodes_by_pool(nodes):
 # ---------------------------------------------------------------------------
 # Node pools tab
 # ---------------------------------------------------------------------------
+def _schedule_held(resource):
+    """{pool name: '2 node(s) per zone'} for the node pools the power schedule
+    holds at zero, from the gcp_gke module's saved sizes. {} when there are
+    none or they cannot be read (database only)."""
+    try:
+        gke = _gke()
+        return {
+            name: gke.describe_hold(entry)
+            for name, entry in gke.schedule_holds(resource).items()
+        }
+    except Exception:
+        logger.warning("Scheduled holds unavailable for resource %s", resource.id, exc_info=True)
+        return {}
+
+
+def _pool_policies(resource):
+    """(names of the node pools with a GKE Node Pool sub-resource, the subset whose
+    power schedule policy is always_on). Database only; ([], set()) when the
+    cluster_power_schedule module (SHM-uvuwh2u4) is not synced or cannot be read."""
+    try:
+        policy = importlib.import_module(POLICY_MODULE)
+        subs = list(_gke().pool_sub_resources(resource))
+        return (
+            sorted(sub.name for sub in subs),
+            {sub.name for sub in subs if policy.pool_policy(sub) == policy.POLICY_ALWAYS_ON},
+        )
+    except Exception:
+        logger.warning("Node pool power schedule policies unavailable for resource %s", resource.id, exc_info=True)
+        return [], set()
+
+
 def _node_pools_context(resource, profile):
     gke = _gke()
     cluster = gke.cluster_for_resource(resource)
@@ -730,6 +828,9 @@ def _node_pools_context(resource, profile):
     # so one URL serves every row.
     upgrade_url = _action_url(profile, resource, ACTION_UPGRADE_POOL)
     delete_url = _action_url(profile, resource, ACTION_DELETE_POOL)
+
+    held = _schedule_held(resource)
+    always_on = _pool_policies(resource)[1]
 
     rows = []
     for pool in pools:
@@ -765,6 +866,9 @@ def _node_pools_context(resource, profile):
             "auto_upgrade": bool(management.get("autoUpgrade")),
             "auto_repair": bool(management.get("autoRepair")),
             "tracked": name in tracked,
+            "scheduled_off": name in held,
+            "held_text": held.get(name, ""),
+            "always_on": name in always_on,
             "console_url": gke.node_pool_console_url(cluster.project, location, cluster.name, name),
             "scale_url": (
                 reverse("google_gke_scale_node_pool", args=[resource.id, name])
@@ -1032,6 +1136,230 @@ def node_pools_panel(request, resource_id):
 
 def workloads_panel(request, resource_id):
     return _panel(request, resource_id, "workloads_panel.html", _workloads_context)
+
+
+# ---------------------------------------------------------------------------
+# Power Schedule tab
+# ---------------------------------------------------------------------------
+# The schedule itself is CloudBolt's own: the fields every Resource carries,
+# edited with the stock dialog (resource_edit_power_schedule), which works on
+# a resource without servers. The built-in tab is hidden on such a resource,
+# so this tab shows the same weekly summary. The recurring job named in
+# POWER_SCHEDULE_JOB reads the schedule and scales the node pools; the
+# gke_power_schedule shared module reports what it last did.
+def _power_schedule_status(resource):
+    """The gke_power_schedule module's power_schedule_status dict, or None when
+    the module (or the function, on an older copy) is not on this CloudBolt."""
+    try:
+        from shared_modules.gke_power_schedule import power_schedule_status
+    except ImportError:
+        return None
+    except Exception:
+        # A half-synced or broken module must never fail a tab.
+        logger.warning("The gke_power_schedule shared module could not be imported", exc_info=True)
+        return None
+    try:
+        return power_schedule_status(resource)
+    except Exception:
+        logger.exception("Power schedule status failed for resource %s", resource.id)
+        return None
+
+
+def _schedule_time(iso_utc, tz_name, with_date=False):
+    """An ISO UTC time (2026-12-14T14:00:00Z) as 'Monday 8:00 AM' in the
+    schedule's time zone, or '' when it cannot be read."""
+    try:
+        when = datetime.strptime(iso_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return ""
+    suffix = ""
+    try:
+        local = when.astimezone(ZoneInfo(tz_name))
+    except Exception:
+        # No usable zone: say so rather than print UTC under another zone's name.
+        local, suffix = when, " UTC"
+    clock = local.strftime("%I:%M %p").lstrip("0")
+    if with_date:
+        return "{} {}, {}{}".format(local.strftime("%a"), local.strftime("%b %d"), clock, suffix)
+    return "{} {}{}".format(local.strftime("%A"), clock, suffix)
+
+
+# The schedule was removed while node pools were scaled to zero: the job acts
+# only on schedule boundaries, so nothing will start them again.
+ORPHANED_OFF_TEXT = (
+    "Node pools are still scaled to zero from a power schedule that has since been removed. "
+    "They will not restart by themselves; scale them up with Scale GKE Node Pool."
+)
+
+
+def _schedule_notice(resource):
+    """One line for the top of the Cluster and Node pools tabs while the power
+    schedule holds node pools at zero, else ''. Reads the database only, no
+    Google Cloud."""
+    try:
+        status = _power_schedule_status(resource)
+        if not status or status.get("state") != "off" or not status.get("held_pools"):
+            return ""
+        if not status.get("has_schedule"):
+            return ORPHANED_OFF_TEXT
+        text = "Node pools are scaled to zero by the power schedule"
+        if status.get("next_action") == "on":
+            when = _schedule_time(status.get("next_time_utc"), status.get("timezone"))
+            if when:
+                return "{} until {}.".format(text, when)
+        return text + "."
+    except Exception:
+        logger.warning("Power schedule notice unavailable for resource %s", resource.id, exc_info=True)
+        return ""
+
+
+MINUTES_PER_WEEK = 7 * 24 * 60
+
+
+def _hours_on_per_week(on_times, off_times):
+    """Hours per week a schedule is in the on state, from its (day, hour, slot)
+    on and off times, or None unless it has both kinds. Events are ordered by
+    (day, hour, slot) and the week wraps: the state before the first event is
+    the state the last one set. (CloudBolt's own get_power_schedule_stats
+    orders without the slot, so an off and an on in the same hour give wrong
+    figures, and its cost rows price servers, which a cluster has none of.)"""
+    if not on_times or not off_times:
+        return None
+    events = sorted(
+        [(d * 1440 + h * 60 + slot, 1) for d, h, slot in on_times]
+        + [(d * 1440 + h * 60 + slot, 0) for d, h, slot in off_times]
+    )
+    on_minutes = 0
+    for index, (minute, kind) in enumerate(events):
+        if kind != 1:
+            continue
+        following = events[(index + 1) % len(events)][0]
+        on_minutes += (following - minute) % MINUTES_PER_WEEK
+    return on_minutes / 60.0
+
+
+def _hours_text(value):
+    return "{:.2f}".format(value).rstrip("0").rstrip(".")
+
+
+def _schedule_hours(resource):
+    """{"on", "off"} text for hours per week, a dash for each when the
+    schedule has only on times or only off times. Reads the two schedule
+    fields directly."""
+    dash = {"on": "\u2014", "off": "\u2014"}
+    try:
+        on_times = [(r.day_of_week, r.hour, r.time_slot) for r in resource.power_on_scheduled_times.all()]
+        off_times = [(r.day_of_week, r.hour, r.time_slot) for r in resource.power_off_scheduled_times.all()]
+        hours_on = _hours_on_per_week(on_times, off_times)
+    except Exception:
+        logger.warning("Power schedule hours unavailable for resource %s", resource.id)
+        return dash
+    if hours_on is None:
+        return dash
+    return {"on": _hours_text(hours_on), "off": _hours_text(MINUTES_PER_WEEK / 60.0 - hours_on)}
+
+
+def _power_schedule_context(resource, profile):
+    if not _has_permission(profile, PERM_VIEW_POWER_SCHEDULE, resource):
+        raise PanelError("You do not have permission to view this resource's power schedule.")
+    raw = _power_schedule_status(resource)
+    # A schedule exists when it has on times or off times, as the engine reads
+    # it (the stock has_power_schedule counts on times only).
+    if raw is not None:
+        has_schedule = bool(raw.get("has_schedule"))
+    else:
+        has_schedule = bool(
+            resource.power_on_scheduled_times.exists() or resource.power_off_scheduled_times.exists()
+        )
+    tz_name = ""
+    if has_schedule:
+        tz_name = (raw or {}).get("timezone") or ""
+        if not tz_name:
+            row = resource.power_on_scheduled_times.first() or resource.power_off_scheduled_times.first()
+            tz_name = row.timezone if row is not None else resource.power_schedule_timezone
+
+    envelope = ""
+    if has_schedule:
+        try:
+            envelope = resource.power_schedule_envelope()
+        except Exception:
+            logger.exception("Could not build the power schedule envelope of resource %s", resource.id)
+
+    edit_url = ""
+    if _has_permission(profile, PERM_MANAGE_POWER_SCHEDULE, resource):
+        try:
+            edit_url = reverse(EDIT_POWER_SCHEDULE_URL, args=[resource.id])
+        except NoReverseMatch:
+            edit_url = ""
+
+    status = None
+    # True only when the lookup worked and found the job missing or disabled;
+    # False also when the module could not tell.
+    engine_missing = False
+    hours = None
+    held_pools = (raw or {}).get("held_pools") or []
+    orphaned_off = raw is not None and not has_schedule and raw.get("state") == "off" and bool(held_pools)
+    if has_schedule:
+        if raw is not None:
+            engine_missing = raw.get("engine_enabled") is False
+            state = raw.get("state")
+            upcoming = ""
+            when = _schedule_time(raw.get("next_time_utc"), tz_name)
+            if when and raw.get("next_action") == "off":
+                upcoming = "Scales to zero {}".format(when)
+            elif when and raw.get("next_action") == "on":
+                upcoming = "Starts {}".format(when)
+            held = raw.get("held") or {}
+            # The last change was an off, but Scale GKE Node Pool released every
+            # pool since (or none ran at the off): nothing is held at zero.
+            released = state == "off" and not held_pools
+            status = {
+                "scaled": state == "off" and not released,
+                "text": (
+                    "The last scheduled change was an off; no node pool is held at zero now" if released
+                    else "Node pools are scaled to zero by the schedule" if state == "off"
+                    else "Node pools are running" if state == "on"
+                    else "Node pools run at their normal size; the schedule has not changed them yet"
+                ),
+                "next": upcoming,
+                "last_applied": _schedule_time(raw.get("last_applied"), tz_name, with_date=True),
+                "saved": [
+                    "{} ({})".format(name, held[name]) if held.get(name) else name
+                    for name in held_pools
+                ] if state == "off" else [],
+            }
+        hours = _schedule_hours(resource)
+
+    # Pools that stay on in off hours; when there are pools and all of them do,
+    # a schedule has no effect on this cluster.
+    pool_names, always_on = _pool_policies(resource)
+    all_always_on = False
+    if has_schedule and always_on:
+        # A pool without a sub-resource follows the schedule, so the live pool
+        # list decides; when it cannot be read, no notice is shown.
+        try:
+            live = [p.get("name") for p in _gke().cluster_for_resource(resource).list_pools()]
+            all_always_on = bool(live) and all(name in always_on for name in live)
+        except Exception:
+            logger.warning("Node pool list unavailable for resource %s", resource.id, exc_info=True)
+    return {
+        "has_schedule": has_schedule,
+        "always_on": sorted(always_on),
+        "all_always_on": all_always_on,
+        "timezone": tz_name,
+        "envelope": envelope,
+        "edit_url": edit_url,
+        "status": status,
+        "hours": hours,
+        "engine_missing": engine_missing,
+        "orphaned_off": orphaned_off,
+        "orphaned_text": ORPHANED_OFF_TEXT,
+        "job_name": POWER_SCHEDULE_JOB,
+    }
+
+
+def power_schedule_panel(request, resource_id):
+    return _panel(request, resource_id, "power_schedule_panel.html", _power_schedule_context)
 
 
 # ---------------------------------------------------------------------------
@@ -1820,11 +2148,63 @@ def allow_all_cluster_groups(request, resource_id):
 # ---------------------------------------------------------------------------
 # Tabs
 # ---------------------------------------------------------------------------
+# CloudBolt 2026.1.73 and later let a tab extension take a built-in tab's
+# place: tab_extension(replaces="<slug>") puts the tab in that tab's slot
+# (CMP-3592).
+# On a cluster, Cluster takes Overview's slot and Node pools takes
+# Sub-Resources'; on a namespace, Workloads takes Overview's.
+# Older appliances have no such argument, and there the tabs follow the
+# built-in ones as before.
+_REPLACES_SUPPORTED = "replaces" in inspect.signature(tab_extension).parameters
+_tab_state = threading.local()
+
+
+class _BuiltInTab(str):
+    """Slug of the built-in tab an extension tab replaces, true only while
+    that tab is shown. CloudBolt lets the last extension that names a slug
+    decide that slot whether or not its own tab is shown, and the cluster and
+    namespace tabs of the EKS, AKS, GKE and OpenShift extensions all name
+    Overview. A hidden tab whose slug is false names nothing and leaves the
+    slot to the tab that is shown. Each tab delegate records in _tab_state
+    whether its kind of resource ("cluster" or "namespace") is on the page,
+    just before CloudBolt reads the slug, per thread because every request
+    shares the extension object."""
+
+    def __new__(cls, slug, kind):
+        tab = super().__new__(cls, slug)
+        tab.kind = kind
+        return tab
+
+    def __bool__(self):
+        return bool(getattr(_tab_state, self.kind, False))
+
+
+def _replaces(slug, kind):
+    """tab_extension arguments that put a tab in a built-in tab's slot on
+    resources of its kind."""
+    return {"replaces": _BuiltInTab(slug, kind)} if _REPLACES_SUPPORTED else {}
+
+
 class ClusterTabDelegate(TabExtensionDelegate):
     """Kubernetes Cluster resources of the Google Kubernetes Engine blueprint."""
 
     def should_display(self):
-        return bool(_attr(self.instance, CLUSTER_MARKER_FIELD))
+        shown = bool(_attr(self.instance, CLUSTER_MARKER_FIELD))
+        _tab_state.cluster = shown
+        return shown
+
+
+class PowerScheduleTabDelegate(ClusterTabDelegate):
+    """Clusters, for viewers who may see the resource's power schedule. Not
+    when the resource has servers: CloudBolt then shows its own Power Schedule
+    tab, which takes the same slug (power-schedule)."""
+
+    def should_display(self):
+        if not super().should_display():
+            return False
+        if self.instance.server_set.exclude(status="HISTORICAL").exists():
+            return False
+        return _has_permission(self.viewer, PERM_VIEW_POWER_SCHEDULE, self.instance)
 
 
 class NamespaceTabDelegate(TabExtensionDelegate):
@@ -1832,10 +2212,12 @@ class NamespaceTabDelegate(TabExtensionDelegate):
 
     def should_display(self):
         resource_type = getattr(self.instance, "resource_type", None)
-        return (
+        shown = (
             getattr(resource_type, "name", "") == NAMESPACE_RESOURCE_TYPE
             and bool(_attr(self.instance, NAMESPACE_MARKER_FIELD))
         )
+        _tab_state.namespace = shown
+        return shown
 
 
 def _tab_context(resource):
@@ -1865,11 +2247,14 @@ def _tab_context(resource):
     title="Cluster",
     delegate=ClusterTabDelegate,
     description="Live GKE cluster status, basics, networking, security, upgrades, and features",
+    **_replaces("overview", "cluster")
 )
 def gke_cluster_tab(request, obj_id):
     resource = get_object_or_404(Resource, pk=obj_id)
     context = _tab_context(resource)
     context["cluster_url"] = reverse("google_gke_cluster_panel", args=[resource.id])
+    context["profile"] = request.get_user_profile()
+    context["schedule_notice"] = _schedule_notice(resource)
     return render(request, TEMPLATES + "cluster_tab.html", context)
 
 
@@ -1878,6 +2263,7 @@ def gke_cluster_tab(request, obj_id):
     title="Node pools",
     delegate=ClusterTabDelegate,
     description="GKE node pools and nodes with Scale, Upgrade, and Delete actions",
+    **_replaces("sub-resources", "cluster")
 )
 def gke_node_pools_tab(request, obj_id):
     resource = get_object_or_404(Resource, pk=obj_id)
@@ -1887,6 +2273,7 @@ def gke_node_pools_tab(request, obj_id):
         "node_pools_url": reverse("google_gke_node_pools_panel", args=[resource.id]),
         "add_url": _action_url(profile, resource, ACTION_ADD_POOL),
         "list_url": _action_url(profile, resource, ACTION_LIST_POOLS),
+        "schedule_notice": _schedule_notice(resource),
     })
     return render(request, TEMPLATES + "node_pools_tab.html", context)
 
@@ -1936,6 +2323,19 @@ def gke_groups_tab(request, obj_id):
     return render(request, TEMPLATES + "groups_tab.html", context)
 
 
+@tab_extension(
+    model=Resource,
+    title="Power Schedule",
+    delegate=PowerScheduleTabDelegate,
+    description="Weekly power schedule that scales the node pools to zero and back, with its current state",
+)
+def gke_power_schedule_tab(request, obj_id):
+    resource = get_object_or_404(Resource, pk=obj_id)
+    context = _tab_context(resource)
+    context["schedule_url"] = reverse("google_gke_power_schedule_panel", args=[resource.id])
+    return render(request, TEMPLATES + "power_schedule_tab.html", context)
+
+
 def _namespace_tab_context(resource):
     return {
         "resource": resource,
@@ -1967,11 +2367,13 @@ def gke_namespace_connect_tab(request, obj_id):
     title="Workloads",
     delegate=NamespaceTabDelegate,
     description="Read-only inventory of one GKE namespace: quota usage, workloads, pods, services, storage, and warning events",
+    **_replaces("overview", "namespace")
 )
 def gke_namespace_workloads_tab(request, obj_id):
     resource = get_object_or_404(Resource, pk=obj_id)
     context = _namespace_tab_context(resource)
     context.update({
+        "profile": request.get_user_profile(),
         "workloads_url": reverse("google_gke_namespace_workloads_panel", args=[resource.id]),
         "quota_change_url": _action_url(
             request.get_user_profile(), resource, ACTION_REQUEST_QUOTA_CHANGE
