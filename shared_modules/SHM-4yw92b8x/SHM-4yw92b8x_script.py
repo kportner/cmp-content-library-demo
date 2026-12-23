@@ -45,6 +45,7 @@ for the change to take effect.
 
 import base64
 import datetime
+import ipaddress
 import json
 import os
 import re
@@ -82,6 +83,12 @@ NAMESPACE_ENV_FIELD = "kubernetes_namespace"
 
 # The field that marks a Kubernetes Cluster resource as a GKE cluster.
 GKE_MARKER_FIELD = "gke_cluster_name"
+
+# The parameter on a GCP environment that lists who may reach the control plane
+# of the clusters built in it. An administrator sets it; it is never on the order form.
+AUTHORIZED_NETWORKS_FIELD = "gke_authorized_networks"
+# https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#MasterAuthorizedNetworksConfig
+MAX_AUTHORIZED_NETWORKS = 50
 
 # Cluster names: up to 40 characters of lowercase letters, digits, and hyphens,
 # starting with a letter and ending with a letter or digit.
@@ -693,8 +700,34 @@ def node_pool_body(name, machine_type, node_count, max_count=0, min_count=None, 
     return body
 
 
-def cluster_body(name, project, location, subnetwork, network, pool, channel="REGULAR", version="",
-                 private_nodes=False, security_group="", labels=None, description="", pod_range="",
+def control_plane_access(authorized_networks):
+    """The controlPlaneEndpointsConfig that lets only ``authorized_networks`` (CIDRs) reach the public endpoint.
+
+    Every setting is sent, because GKE otherwise applies its own defaults or
+    the project's: CloudBolt connects to the public IP endpoint, so IP access
+    and that endpoint are on, limited to the listed networks. Other Google
+    Cloud customers' public IP addresses are refused; nodes are unaffected,
+    since they use the internal endpoint.
+    https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#ControlPlaneEndpointsConfig
+    https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation
+    """
+    if not authorized_networks:
+        raise GKEError("No authorized networks were given for the cluster's control plane.")
+    return {
+        "ipEndpointsConfig": {
+            "enabled": True,
+            "enablePublicEndpoint": True,
+            "authorizedNetworksConfig": {
+                "enabled": True,
+                "gcpPublicCidrsAccessEnabled": False,
+                "cidrBlocks": [{"displayName": "CloudBolt", "cidrBlock": cidr} for cidr in authorized_networks],
+            },
+        },
+    }
+
+
+def cluster_body(name, project, location, subnetwork, network, pool, authorized_networks, channel="REGULAR",
+                 version="", private_nodes=False, security_group="", labels=None, description="", pod_range="",
                  service_range=""):
     """The Cluster for clusters.create: a Standard cluster with GKE's recommended hardening.
 
@@ -705,7 +738,8 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
       * Workload Identity Federation for GKE (PROJECT.svc.id.goog)
       * the baseline add-ons (BASELINE_ADDONS)
       * Shielded GKE nodes; no legacy ABAC; no client certificate
-      * optional private nodes and Google Groups for RBAC
+      * a public control plane endpoint that only ``authorized_networks`` reach
+      * private or public nodes, stated either way, and optional Google Groups for RBAC
     https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters#Cluster
     https://cloud.google.com/kubernetes-engine/docs/how-to/hardening-your-cluster
     https://cloud.google.com/kubernetes-engine/docs/how-to/alias-ips
@@ -736,7 +770,12 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
         "network": network,
         "subnetwork": subnetwork,
         "ipAllocationPolicy": {"useIpAliases": True},
-        "networkConfig": {"datapathProvider": "ADVANCED_DATAPATH"},
+        # defaultEnablePrivateNodes replaces the deprecated
+        # privateClusterConfig.enablePrivateNodes; it needs VPC-native networking.
+        # https://cloud.google.com/kubernetes-engine/docs/how-to/latest/network-isolation
+        "networkConfig": {"datapathProvider": "ADVANCED_DATAPATH",
+                          "defaultEnablePrivateNodes": bool(private_nodes)},
+        "controlPlaneEndpointsConfig": control_plane_access(authorized_networks),
         "workloadIdentityConfig": {"workloadPool": f"{project}.svc.id.goog"},
         "addonsConfig": {key: dict(value) for key, value in BASELINE_ADDONS.items()},
         "shieldedNodes": {"enabled": True},
@@ -748,11 +787,6 @@ def cluster_body(name, project, location, subnetwork, network, pool, channel="RE
     if pod_range and service_range:
         body["ipAllocationPolicy"].update(clusterSecondaryRangeName=pod_range,
                                           servicesSecondaryRangeName=service_range)
-    if private_nodes:
-        # networkConfig.defaultEnablePrivateNodes replaces the deprecated
-        # privateClusterConfig.enablePrivateNodes; it needs VPC-native networking.
-        # https://cloud.google.com/kubernetes-engine/docs/how-to/latest/network-isolation
-        body["networkConfig"]["defaultEnablePrivateNodes"] = True
     if security_group:
         body["authenticatorGroupsConfig"] = {"enabled": True, "securityGroup": security_group}
     return body
@@ -900,6 +934,57 @@ def project_for_environment(env, rh=None):
     return project.gcp_id
 
 
+def parse_authorized_networks(texts):
+    """CIDRs from the parameter's value(s), each holding one or more separated by commas or spaces.
+
+    An address without a prefix is that one address. Raises GKEError for an
+    entry that is not IPv4, for more than GKE accepts, and when every entry is
+    a private address: GKE sees the public address CloudBolt's traffic leaves
+    from, so private ones alone would still shut CloudBolt out.
+    https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation
+    """
+    networks, bad = [], []
+    for entry in re.split(r"[\s,;]+", " ".join(str(text or "") for text in texts)):
+        if not entry:
+            continue
+        try:
+            network = ipaddress.IPv4Network(entry, strict=False)
+        except ValueError:
+            bad.append(entry)
+            continue
+        if network not in networks:
+            networks.append(network)
+    if bad:
+        raise GKEError(f"Not IPv4 addresses or CIDR ranges: {', '.join(bad)}. Use the form 203.0.113.7/32.")
+    if len(networks) > MAX_AUTHORIZED_NETWORKS:
+        raise GKEError(f"{len(networks)} networks are listed; GKE accepts at most {MAX_AUTHORIZED_NETWORKS}.")
+    if networks and not any(network.is_global for network in networks):
+        raise GKEError(f"{', '.join(map(str, networks))} holds no public address. List the public IP address "
+                       "CloudBolt's outbound traffic leaves from, not the appliance's private address.")
+    return [str(network) for network in networks]
+
+
+def authorized_networks_for_environment(env):
+    """The CIDRs that may reach the control plane of clusters built in ``env``, or raise GKEError.
+
+    An empty parameter is an error: without the list CloudBolt could not reach
+    the cluster it builds, or everyone could.
+    """
+    ensure_environment_fields()
+    values = [v.value for v in env.get_cfvs_for_custom_field(AUTHORIZED_NETWORKS_FIELD)]
+    try:
+        networks = parse_authorized_networks(values)
+    except GKEError as exc:
+        raise GKEError(f"The GKE Authorized Networks parameter ({AUTHORIZED_NETWORKS_FIELD}) on environment "
+                       f"'{env.name}' is not usable. {exc}")
+    if not networks:
+        raise GKEError(f"Environment '{env.name}' does not say which networks may reach a new cluster's control "
+                       f"plane. A CloudBolt administrator must set the GKE Authorized Networks parameter "
+                       f"({AUTHORIZED_NETWORKS_FIELD}) on the environment to the public IP address CloudBolt "
+                       "connects from, for example 203.0.113.7/32. The blueprint's README explains how to find it.")
+    return networks
+
+
 def environment_zones(env):
     """Zones a GCP environment offers (its gcp_zone options), sorted."""
     return sorted({str(v.value) for v in env.get_cfvs_for_custom_field("gcp_zone") if v.value})
@@ -1030,6 +1115,14 @@ CLUSTER_FIELDS = [
      "Kubernetes container orchestrator CloudBolt uses to reach the cluster.", False),
 ]
 
+# The parameters an administrator sets on a GCP environment.
+ENVIRONMENT_FIELDS = [
+    (AUTHORIZED_NETWORKS_FIELD, "GKE Authorized Networks", "STR",
+     "Public IP addresses or CIDR ranges that may reach the control plane of GKE clusters built in this "
+     "environment, comma-separated. Must include the address CloudBolt's outbound traffic leaves from, "
+     "for example 203.0.113.7/32.", False),
+]
+
 # The custom fields on a GKE Node Pool sub-resource.
 POOL_FIELDS = [
     ("gke_pool_name", "Node Pool", "STR", "Name of the GKE node pool.", True),
@@ -1120,6 +1213,10 @@ def _ensure_fields(definitions):
 
 def ensure_cluster_fields():
     _ensure_fields(CLUSTER_FIELDS)
+
+
+def ensure_environment_fields():
+    _ensure_fields(ENVIRONMENT_FIELDS)
 
 
 def ensure_pool_fields():
@@ -1465,7 +1562,10 @@ class KubeClient:
         except requests.exceptions.SSLError as exc:
             raise GKEError(f"TLS verification of {self.server} against the cluster CA failed: {exc}")
         except requests.exceptions.RequestException as exc:
-            raise GKEError(f"Could not reach the Kubernetes API at {self.server}: {exc}")
+            raise GKEError(
+                f"Could not reach the Kubernetes API at {self.server}: {exc}. If the connection timed out, check "
+                "that the cluster's control plane authorized networks in Google Cloud include the public IP "
+                "address CloudBolt connects from.")
         if resp.status_code == 404 and allow_404:
             return None
         if resp.status_code not in ok:

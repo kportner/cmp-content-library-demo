@@ -1,6 +1,6 @@
 # Google Kubernetes Engine
 
-Creates a GKE Standard cluster in a GCP environment the ordering group can use. The cluster follows Google's hardening guidance for a shared cluster: a release channel that upgrades the control plane and nodes, VPC-native networking, GKE Dataplane V2 (which enforces Kubernetes network policies), Workload Identity Federation for GKE, Shielded GKE nodes on Container-Optimized OS with auto-upgrade and auto-repair, and no legacy ABAC or client certificate. The build registers the cluster in CloudBolt as a Kubernetes container orchestrator with its own environment and records each node pool as a GKE Node Pool sub-resource; a second build item checks the cluster baseline (add-ons, Workload Identity, node auto-repair, default StorageClass). Day-2 actions manage node pools, the baseline, the cluster's Kubernetes version, namespace landing zones, and the CloudBolt groups that may order namespaces on the cluster. A power schedule on the cluster scales its node pools to zero off hours. Teardown also removes the load balancer Services and the persistent disks the cluster provisioned.
+Creates a GKE Standard cluster in a GCP environment the ordering group can use. The cluster follows Google's hardening guidance for a shared cluster: a release channel that upgrades the control plane and nodes, VPC-native networking, GKE Dataplane V2 (which enforces Kubernetes network policies), Workload Identity Federation for GKE, Shielded GKE nodes on Container-Optimized OS with auto-upgrade and auto-repair, a control plane only listed networks can reach, and no legacy ABAC or client certificate. The build registers the cluster in CloudBolt as a Kubernetes container orchestrator with its own environment and records each node pool as a GKE Node Pool sub-resource; a second build item checks the cluster baseline (add-ons, Workload Identity, node auto-repair, default StorageClass). Day-2 actions manage node pools, the baseline, the cluster's Kubernetes version, namespace landing zones, and the CloudBolt groups that may order namespaces on the cluster. A power schedule on the cluster scales its node pools to zero off hours. Teardown also removes the load balancer Services and the persistent disks the cluster provisioned.
 
 ## Contents
 | Role | ID | Name |
@@ -37,13 +37,14 @@ Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release
 - A GCP resource handler with at least one environment whose zone (`gcp_zone`) and machine type (`gcp_node_size`) options are imported. Region lists the regions of the environment's zones, Machine Type its x86 general-purpose and compute-optimized machine types (accelerator, memory-optimized, Arm, and shared-core types are left out). The order form lists environments, not handlers.
 - The handler's identity needs Kubernetes Engine Admin (`roles/container.admin`) on the environment's project: it creates clusters and node pools, and creates the cluster-admin binding for CloudBolt's ServiceAccount inside each cluster. It also needs `compute.subnetworks.list` and `compute.subnetworks.use` on the subnetwork's project (a Shared VPC host project additionally needs the roles GKE documents for Shared VPC), and `iam.serviceAccounts.actAs` on the node service account (the Compute Engine default service account).
 - For teardown and the power schedule the handler's identity also needs, on the cluster's project: Compute Storage Admin (`roles/compute.storageAdmin`, or `compute.disks.get` and `compute.disks.delete`) to delete the persistent disks the cluster provisioned, and Compute Viewer (`roles/compute.viewer`) for `compute.instanceGroupManagers.get` (node pool sizes), `compute.forwardingRules.list` and `compute.globalForwardingRules.list` (the leftover load balancer check). Without the disk permissions teardown ends in a warning and leaves the disks.
-- The appliance reaches the cluster's control plane endpoint over HTTPS.
+- Each GCP environment lists the public IP address CloudBolt connects from in its `gke_authorized_networks` parameter (see Control plane access below), and the appliance may open HTTPS connections to Google Cloud public addresses.
 
 ## Setup
 1. Sync the repo, then restart CloudBolt (the job engine and the web server): every plugin here imports the `gcp_gke` shared module, which running processes cache.
 2. Entitle the ordering groups to the GCP environments. `any_group_can_deploy` is true, so every group may order the blueprint itself.
 3. Choose who may order namespaces on a cluster with Entitled CloudBolt Groups on the order form, or later on the cluster's Groups tab (Manage GKE Cluster Groups); no environment administrator is needed. Both change the groups of the cluster's `Resource-<cluster> Environment#<location>` environment. On an appliance that restricts new environments, that environment starts in the Unassigned group, and no group sees the cluster until groups are entitled or all groups are allowed.
-4. Optional: enable StormForge, as StormForge below describes.
+4. Set `gke_authorized_networks` on each GCP environment, as Control plane access below describes. Orders fail until it is set.
+5. Optional: enable StormForge, as StormForge below describes.
 
 ## Notes
 - A regional cluster runs the control plane and nodes in several zones of the region; a zonal cluster runs in the first of the region's zones the environment offers. Node counts are per zone, so a regional cluster's default pool runs Nodes per Zone in each of its zones. When Autoscale Maximum is greater, the cluster autoscaler runs between the two per zone.
@@ -64,6 +65,24 @@ Order form: Cluster Name, Environment, Region, Availability, Subnetwork, Release
 - Discovery returns every GKE cluster in the projects of the GCP environments, matched by GKE's cluster ID, and the node pools of the clusters CloudBolt already tracks; new clusters land in the Unassigned group. It registers or refreshes each running cluster's orchestrator, recovers a resource whose build failed after GKE created the cluster, and leaves a cluster whose build is still running alone.
 - Discovery retires a cluster or node pool only on proof: the listing that should hold it succeeded without it and a direct GET answers 404 (a pool goes with its cluster). A project a handler cannot list, a location GKE could not list, or a job running on the resource leaves it unchanged. Keep `auto_historical_resources` off.
 - After the cluster build, Install StormForge Agent installs the StormForge agent with Helm in a short-lived Job and registers the cluster with StormForge; a problem is only a warning. Install or Upgrade StormForge Agent retries, upgrades or reinstalls it, and teardown removes the cluster from StormForge after deleting it. See StormForge below.
+
+## Control plane access
+CloudBolt connects to each new cluster's Kubernetes API over its public IP address. The build limits that address to the networks in the environment's `gke_authorized_networks` parameter (GKE's control plane authorized networks) and refuses other Google Cloud customers' addresses. An order stops before creating anything when the parameter is empty, not valid, or holds only private addresses.
+
+To set it, as a CloudBolt administrator:
+1. Find the public IP address the appliance's outbound traffic leaves from. On the appliance, run:
+   ```
+   curl -4 https://checkip.amazonaws.com
+   ```
+   Confirm the answer with your network team: traffic to Google may leave through a proxy or one of several NAT addresses, and then every one of those addresses must be listed. The appliance's own private address does not work.
+2. In **Admin > Parameters**, create a String parameter named `gke_authorized_networks`, labeled GKE Authorized Networks. The first order creates it if it is missing.
+3. On each GCP environment's **Parameters** tab, add the parameter and enter the address, for example `203.0.113.7/32`. Separate several with commas, up to 50 IPv4 addresses or CIDR ranges.
+
+Also list the networks of anyone who runs `kubectl` against the clusters and of CI/CD runners that deploy to them; IAM roles alone no longer let them in.
+
+- The list applies when a cluster is created. After changing it, for example because the appliance's address changed, also update existing clusters: in Google Cloud, edit the cluster's control plane authorized networks.
+- If an order fails because CloudBolt cannot reach the Kubernetes API, correct the cluster's authorized networks in Google Cloud, then run List GKE Node Pools, which retries the registration.
+- A Google Cloud organization policy that allows only the DNS-based endpoint (`container.managed.enableControlPlaneDNSOnlyAccess`) is not supported, because CloudBolt connects by IP address.
 
 ## StormForge
 StormForge is optional. Without the connection info below, the build skips the agent install without a warning.

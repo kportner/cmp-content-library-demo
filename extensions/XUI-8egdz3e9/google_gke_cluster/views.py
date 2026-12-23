@@ -610,7 +610,9 @@ def _cluster_context(resource, profile):
     upgrade_url = _action_url(profile, resource, ACTION_UPGRADE_VERSION)
 
     ip_policy = data.get("ipAllocationPolicy") or {}
-    authorized = data.get("masterAuthorizedNetworksConfig") or {}
+    # ipEndpointsConfig.authorizedNetworksConfig replaces the deprecated masterAuthorizedNetworksConfig.
+    authorized = ((endpoints_config.get("ipEndpointsConfig") or {}).get("authorizedNetworksConfig")
+                  or data.get("masterAuthorizedNetworksConfig") or {})
     groups_config = data.get("authenticatorGroupsConfig") or {}
     binauthz = data.get("binaryAuthorization") or {}
     binauthz_mode = binauthz.get("evaluationMode") or ("PROJECT_SINGLETON_POLICY_ENFORCE"

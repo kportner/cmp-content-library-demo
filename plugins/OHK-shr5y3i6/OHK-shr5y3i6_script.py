@@ -16,6 +16,8 @@ cluster (gcp_gke.cluster_body):
   * Workload Identity Federation for GKE
   * Shielded GKE nodes on Container-Optimized OS with auto-upgrade and
     auto-repair; no legacy ABAC and no client certificate
+  * a control plane reachable only from the networks the environment's
+    gke_authorized_networks parameter lists, CloudBolt's own address included
   * optional private nodes and Google Groups for RBAC
   https://cloud.google.com/kubernetes-engine/docs/reference/rest/v1/projects.locations.clusters/create
   https://cloud.google.com/kubernetes-engine/docs/how-to/hardening-your-cluster
@@ -40,6 +42,7 @@ import re
 from common.methods import set_progress
 from infrastructure.models import Environment
 from shared_modules.gcp_gke import (
+    AUTHORIZED_NETWORKS_FIELD,
     CLUSTER_NAME_RE,
     DEFAULT_POOL_NAME,
     GKEApi,
@@ -50,6 +53,7 @@ from shared_modules.gcp_gke import (
     add_environment_groups,
     apply_cluster_admins,
     assignable_groups,
+    authorized_networks_for_environment,
     channel_versions,
     cluster_body,
     ensure_cluster_fields,
@@ -300,6 +304,7 @@ def run(job, resource, **kwargs):
         return "FAILURE", "", f"No CloudBolt group to entitle has the ID(s) {', '.join(unknown)}."
 
     try:
+        authorized_networks = authorized_networks_for_environment(env)
         rh = handler_for_environment(env)
         project = project_for_environment(env, rh)
         api = GKEApi(rh)
@@ -354,7 +359,7 @@ def run(job, resource, **kwargs):
     # ---- Create ----------------------------------------------------------
     pool = node_pool_body(DEFAULT_POOL_NAME, machine_type, node_count, max_count)
     body = cluster_body(
-        name, project, location, subnetwork, network, pool,
+        name, project, location, subnetwork, network, pool, authorized_networks,
         channel=channel,
         pod_range=pod_range,
         service_range=service_range,
@@ -369,7 +374,8 @@ def run(job, resource, **kwargs):
         f"Creating {availability} GKE cluster '{name}' in {location} (project {project}): "
         f"{channel} channel, {'channel default version' if version in ('', '-') else version}, "
         f"{DEFAULT_POOL_NAME} {machine_type} x {scale}"
-        + (", private nodes" if private else "") + "..."
+        + (", private nodes" if private else "")
+        + f", control plane open to {', '.join(authorized_networks)}..."
     )
     try:
         created = cluster.create(body)
@@ -396,7 +402,10 @@ def run(job, resource, **kwargs):
         orchestrator, cluster_env, _ = register_orchestrator(resource, cluster, created)
     except GKEError as exc:
         return ("FAILURE", "", f"The cluster was created, but CloudBolt could not register it as a container "
-                f"orchestrator: {exc} Run List GKE Node Pools on the cluster to try again.")
+                f"orchestrator: {exc} The order allowed {', '.join(authorized_networks)}. Correct the cluster's "
+                f"authorized networks in Google Cloud and the environment's {AUTHORIZED_NETWORKS_FIELD} parameter "
+                "if CloudBolt connects from another address, then run List GKE Node Pools on the cluster to try "
+                "again.")
     set_progress(f"Registered container orchestrator '{orchestrator.name}' and environment '{cluster_env.name}'.")
 
     # ---- Power schedule chosen on the order form ----------------------------
