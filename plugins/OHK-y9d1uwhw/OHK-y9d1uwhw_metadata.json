@@ -7,7 +7,6 @@
     },
     "description": "Destroys the HCP Terraform workspace behind a no-code deployment with a destroy run and a safe workspace delete.",
     "id": "OHK-y9d1uwhw",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Teardown HCP Terraform No-Code Module",
     "resource_technologies": [],

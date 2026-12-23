@@ -105,13 +105,13 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-4yw92b8x",
-            "shared_modules/SHM-kephq8iq"
+            "shared_modules/SHM-kephq8iq",
+            "shared_modules/SHM-4yw92b8x"
         ]
     },
     "description": "Creates or deletes a Workload Identity Federation provider that lets a GitHub Actions workflow deploy into a GKE namespace without a stored key, with access through a namespace RoleBinding.",
     "id": "OHK-l3j30r89",
-    "last_updated": "2026-12-17",
+    "last_updated": "2026-10-21",
     "max_retries": 0,
     "name": "Manage GKE Namespace Pipeline Identity",
     "resource_technologies": [],

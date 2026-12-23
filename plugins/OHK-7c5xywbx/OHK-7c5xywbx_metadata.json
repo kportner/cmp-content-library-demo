@@ -65,7 +65,6 @@
     ],
     "description": "Creates an Azure resource group in the selected environment's subscription and region with generated and order-form tags.",
     "id": "OHK-7c5xywbx",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Azure Resource Group",
     "resource_technologies": [],

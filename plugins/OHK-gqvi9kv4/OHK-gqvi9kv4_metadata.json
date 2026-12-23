@@ -8,12 +8,12 @@
             "field_dependency_dependent_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a290"
+                        "name": "env_id_a363"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "resource_group_a290"
+                        "name": "resource_group_a363"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -97,12 +97,12 @@
             "field_dependency_controlling_set": [
                 {
                     "controlling-field": {
-                        "name": "env_id_a290"
+                        "name": "env_id_a363"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "resource_group_a290"
+                        "name": "resource_group_a363"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -153,13 +153,12 @@
     ],
     "dependencies": {
         "sharedModules": [
-            "shared_modules/SHM-bbswv27r",
-            "shared_modules/SHM-eybr4hgz"
+            "shared_modules/SHM-eybr4hgz",
+            "shared_modules/SHM-bbswv27r"
         ]
     },
     "description": "Deploys an Azure deployment stack from a GitHub-hosted Bicep template after a what-if preview and approval.",
     "id": "OHK-gqvi9kv4",
-    "last_updated": "2026-12-17",
     "max_retries": 0,
     "name": "Deploy Bicep Template",
     "resource_technologies": [],

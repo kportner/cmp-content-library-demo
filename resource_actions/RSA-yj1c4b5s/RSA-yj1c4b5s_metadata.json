@@ -66,12 +66,12 @@
             "field-dependency-dependent-set": [
                 {
                     "controlling-field": {
-                        "name": "openshift_subject_kind_a329"
+                        "name": "openshift_subject_kind_a419"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "openshift_subject_name_a329"
+                        "name": "openshift_subject_name_a419"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -98,12 +98,12 @@
             "field-dependency-controlling-set": [
                 {
                     "controlling-field": {
-                        "name": "openshift_subject_kind_a329"
+                        "name": "openshift_subject_kind_a419"
                     },
                     "custom-field-options": [],
                     "dependency-type": "REGENOPTIONS",
                     "dependent-field": {
-                        "name": "openshift_subject_name_a329"
+                        "name": "openshift_subject_name_a419"
                     },
                     "maximum": null,
                     "minimum": null,
@@ -140,7 +140,7 @@
     "id": "RSA-yj1c4b5s",
     "is_synchronous": true,
     "label": "Manage Team Access",
-    "last_updated": "2026-12-17",
+    "last_updated": null,
     "list_view_visible": true,
     "mcp_destructive_hint": null,
     "mcp_idempotent_hint": null,
